@@ -1,11 +1,17 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { contactCopy } from '@/lib/contact-copy';
 import type { Locale } from '@/lib/content';
 
 export function ContactForm({ lang, topics }: { lang: Locale; topics: string[] }) {
   const c = contactCopy[lang];
+  const [topic, setTopic] = useState('0');
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('topic');
+    if (requested === 'ai') setTopic('2');
+    else if (requested === 'freelancers') setTopic('0');
+  }, []);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<'success' | 'error' | 'invalid' | 'unavailable' | null>(null);
   const attempt = useRef<{ body: string; id: string } | null>(null);
@@ -45,12 +51,12 @@ export function ContactForm({ lang, topics }: { lang: Locale; topics: string[] }
       <label htmlFor="contact-email">{c.email}</label>
       <input id="contact-email" name="email" type="email" autoComplete="email" required maxLength={254} />
       <label htmlFor="contact-topic">{c.topic}</label>
-      <select id="contact-topic" name="topic" required>{topics.map((topic, index) => <option key={topic} value={index}>{topic}</option>)}</select>
+      <select id="contact-topic" name="topic" value={topic} onChange={event => setTopic(event.target.value)} required>{topics.map((label, index) => index === 1 ? null : <option key={label} value={index}>{label}</option>)}</select>
       <label htmlFor="contact-message">{c.message}</label>
       <textarea id="contact-message" name="message" required minLength={10} maxLength={5000} rows={6} />
       <div hidden aria-hidden="true"><label htmlFor="contact-website">Website</label><input id="contact-website" name="website" tabIndex={-1} autoComplete="off" /></div>
       <p className="contact-hint">{c.note}</p>
-      <button className="button" type="submit">{pending ? c.sending : c.send}<span aria-hidden="true">↗</span></button>
+      <button className="button" type="submit">{pending ? c.sending : c.send}</button>
     </fieldset>
     <p className="form-status" role="status" aria-live="polite">{status ? c[status] : ''}</p>
   </form>;

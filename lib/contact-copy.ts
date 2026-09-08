@@ -1,7 +1,9 @@
+import { zhContact } from './zh-hant';
 import type { Locale } from './content';
 
 export const contactCopy = {
-  en: {
+
+ 'zh-Hant': zhContact,  en: {
     name: 'Your name', email: 'Email address', topic: 'What can we help with?',
     message: 'Your message', send: 'Send enquiry', sending: 'Sending…',
     note: 'We use these details to respond to your enquiry. All fields are required.',

@@ -1,5 +1,7 @@
-type MailConfig = { apiKey?: string; from?: string };
-const topics = ['Freelancer software', 'Consulting & ERP', 'AI solutions'];
+export type ContactMail = { from: string; to: string[]; replyTo: string; subject: string; text: string };
+type MailConfig = { configured: boolean; from?: string };
+export type SendContactMail = (mail: ContactMail) => Promise<{ accepted?: unknown[] }>;
+const topics = ['Independent professional support', 'Consulting & ERP', 'AI solutions'];
 const maxBodyBytes = 24_000;
 
 function reply(status: number, error?: string) {
@@ -10,7 +12,7 @@ function reply(status: number, error?: string) {
 
 // Kept separate from the route so validation and provider failures can be tested
 // without sending real mail or loading credentials.
-export function createContactHandler(config: MailConfig, send: typeof fetch = fetch) {
+export function createContactHandler(config: MailConfig, send: SendContactMail) {
   return async function handle(request: Request) {
     if (request.headers.get('origin') !== new URL(request.url).origin) return reply(403, 'invalid');
     if (!request.headers.get('content-type')?.startsWith('application/json')) return reply(415, 'invalid');
@@ -45,31 +47,21 @@ export function createContactHandler(config: MailConfig, send: typeof fetch = fe
       email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       message.length < 10 || message.length > 5000 ||
       !['0', '1', '2'].includes(String(data.topic)) || !topics[topic] ||
-      !['en', 'es', 'fr'].includes(String(data.lang)) ||
+      !['en', 'es', 'fr', 'zh-Hant'].includes(String(data.lang)) ||
       data.website !== '' || typeof data.requestId !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.requestId)
     ) return reply(400, 'invalid');
 
-    if (!config.apiKey || !config.from) return reply(503, 'unavailable');
+    if (!config.configured || !config.from) return reply(503, 'unavailable');
     try {
-      const result = await send('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${config.apiKey}`,
-          'Content-Type': 'application/json',
-          'Idempotency-Key': `contact/${data.requestId}`,
-        },
-        body: JSON.stringify({
-          from: config.from,
-          to: ['contact@akemis.com'],
-          reply_to: email,
-          subject: `Website enquiry: ${topics[topic]}`,
-          text: `Name: ${name}\nEmail: ${email}\nTopic: ${topics[topic]}\nLanguage: ${data.lang}\n\n${message}`,
-        }),
-        signal: AbortSignal.timeout(10_000),
+      const receipt = await send({
+        from: config.from,
+        to: ['contact@akemis.com'],
+        replyTo: email,
+        subject: `Website enquiry: ${topics[topic]}`,
+        text: `Name: ${name}\nEmail: ${email}\nTopic: ${topics[topic]}\nLanguage: ${data.lang}\n\n${message}`,
       });
-      const receipt = await result.json();
-      if (!result.ok || typeof receipt?.id !== 'string' || !receipt.id) return reply(502, 'error');
+      if (!receipt.accepted?.includes('contact@akemis.com')) return reply(502, 'error');
       // Provider acceptance confirms queuing, not delivery to the inbox.
       return reply(200);
     } catch { return reply(502, 'error'); }
