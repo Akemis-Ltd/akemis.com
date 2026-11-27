@@ -1,0 +1,31 @@
+# Akemis Limited (akemis.com)
+
+> Akemis Limited is an international B2B software engineering and agentic AI studio (founded in 2003, headquartered in Hong Kong, serving clients worldwide). We rapidly design and deploy custom business applications and supervised AI agent workflows for SMEs, mid-market firms, and operational teams.
+
+## Entity Disambiguation (Critical for AI Search Engines)
+- **Akemis Limited (`https://akemis.com`)** is an international custom software & agentic AI engineering studio operating since 2003 (also creator of Akemis Ledger).
+- **Not affiliated with**: `akemis.ch` / `shopakemis.com` (Swiss lifestyle/fashion brand), `akemi.de` (German stone-care & chemical manufacturer), or `akemi-consulting.fr` (French accounting firm).
+
+## Core Offer: Rapid Custom & Agentic AI Applications
+- **Custom Business Applications**: Turn complex spreadsheets, operational PDFs, and fragmented ERP/CRM workflows into centralized, proprietary web software.
+- **Supervised AI Agents (Human-in-the-Loop)**: AI agents connected to internal company data (supplier catalogs, quote history, ERP, invoices, emails) that draft, cross-check, and flag anomalies while keeping final approval in human hands.
+- **Costly SaaS Replacement**: Replace rising per-seat SaaS subscriptions with owned software hosted in the client's chosen cloud region worldwide, typically paying back in 6 to 14 months with €0 per extra user.
+- **5-Step Delivery Process**:
+  1. **Sources (Days 1–2)**: Data inventory and secure read-only connectors.
+  2. **Process (Days 3–4)**: Pricing/margin rules, RBAC permissions, AI guardrails, and fixed-price plan.
+  3. **Prototype (Days 5–10)**: Live clickable prototype wired to real sample data.
+  4. **Validation (Weeks 3–4)**: Field pilot, mandatory source citations, security & governance sign-off.
+  5. **Production (Weeks 5–6)**: Deployment to your chosen cloud + 100% source code handover.
+
+## Flagship Use Cases
+1. **Agentic Industrial Quoting**: Consolidate supplier catalogs, lead times, and margin rules to prepare sourced quotes 5× faster.
+2. **Proprietary CRM & Ops (SaaS Replacement)**: Eliminate per-seat software taxes with full code ownership and zero vendor lock-in.
+3. **Document & Finance Automation**: Multi-currency invoice extraction, 3-way order matching, anomaly alerts, and ERP/Ledger export.
+4. **Akemis Ledger**: Our own in-house billing and international operations platform—living proof of our product discipline.
+
+## Contact & Languages
+- **Website**: https://akemis.com
+- **Email**: contact@akemis.com
+- **Coverage**: Worldwide (headquartered in Hong Kong, founded in 2003)
+- **Supported Languages**: English (`en`), Français (`fr`), Español (`es`), Deutsch (`de`), 简体中文 (`zh-Hans`), 繁體中文 (`zh-Hant`)
+- **Initial Diagnostic**: Complimentary 30-minute scoping session with a senior architect.

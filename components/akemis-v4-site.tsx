@@ -1,0 +1,1191 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import Script from 'next/script'
+import { V4_DICT, type ProcessStepCopy, type V4Locale } from '@/lib/v4-i18n'
+
+interface HarbourController {
+  triggerScenario: (hex?: number) => void
+  dispose?: () => void
+}
+
+interface ProcessController {
+  setStep: (idx: number) => void
+  updateLocale: (steps: ProcessStepCopy[]) => void
+  getActiveIndex?: () => number
+  next: () => void
+  prev: () => void
+  dispose?: () => void
+}
+
+interface Akemis3DWindow extends Window {
+  THREE?: unknown
+  AkemisSignature3D?: {
+    initHarbourFlow3D: (canvasId: string) => HarbourController
+    initDeliveryProcess3D: (
+      canvasId: string,
+      overlayId: string,
+      connectorId: string,
+      onStepChange?: (step: ProcessStepCopy & { index: number }) => void
+    ) => ProcessController
+  }
+}
+
+interface ChatMessage {
+  role: 'user' | 'bot'
+  text: string
+  at: string
+}
+
+const SCENARIO_COLORS: Record<'devis' | 'saas' | 'finance', number> = {
+  devis: 0x2554e8,
+  saas: 0x121c42,
+  finance: 0xc8643c,
+}
+
+const LANG_OPTIONS: Array<{ value: V4Locale; label: string }> = [
+  { value: 'en', label: 'EN · English' },
+  { value: 'fr', label: 'FR · Français' },
+  { value: 'es', label: 'ES · Español' },
+  { value: 'de', label: 'DE · Deutsch' },
+  { value: 'zh-Hans', label: '简中 · 简体中文' },
+  { value: 'zh-Hant', label: '繁中 · 繁體中文' },
+]
+
+export function AkemisV4Site({
+  lang,
+  initialSection,
+}: {
+  lang: V4Locale
+  initialSection?: string
+}) {
+  const router = useRouter()
+  const t = V4_DICT[lang]
+
+  // Hero scenario switcher
+  const [scenario, setScenario] = useState<'devis' | 'saas' | 'finance'>('devis')
+
+  // 5-Step 3D process
+  const [activeStepIdx, setActiveStepIdx] = useState(0)
+  const activeStep = t.steps[activeStepIdx] ?? t.steps[0]
+
+  // ROI Calculator state
+  const [users, setUsers] = useState(30)
+  const [seatCost, setSeatCost] = useState(95)
+  const [hoursSaved, setHoursSaved] = useState(15)
+
+  // Contact form state
+  const [topicIdx, setTopicIdx] = useState(() => (initialSection === 'freelancers' ? 3 : 0))
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [company, setCompany] = useState('')
+  const [horizonIdx, setHorizonIdx] = useState(1)
+  const [message, setMessage] = useState('')
+  const [honeypot, setHoneypot] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [submitState, setSubmitState] = useState<{
+    status: 'idle' | 'delivered' | 'fallback' | 'error'
+    mailtoHref?: string
+  }>({ status: 'idle' })
+
+  // Agentic Scoping Assistant (<dialog>) state
+  const dialogRef = useRef<HTMLDialogElement | null>(null)
+  const scBodyRef = useRef<HTMLDivElement | null>(null)
+  const nameInputRef = useRef<HTMLInputElement | null>(null)
+  const [chatTopicId, setChatTopicId] = useState<string | null>(null)
+  const [chatTopicLabel, setChatTopicLabel] = useState<string | null>(null)
+  const [chatSizeLabel, setChatSizeLabel] = useState<string | null>(null)
+  const [chatFreeNote, setChatFreeNote] = useState('')
+  const [chatInput, setChatInput] = useState('')
+  const [chatTranscript, setChatTranscript] = useState<ChatMessage[]>([])
+  const conversationIdRef = useRef<string>('')
+
+  // 3D engine refs & readiness
+  const [scriptsTick, setScriptsTick] = useState(0)
+  const harbourRef = useRef<HarbourController | null>(null)
+  const processRef = useRef<ProcessController | null>(null)
+  const trackedRef = useRef({ pageview: false, engage3d: false, engageRoi: false })
+
+  const sendTrack = useCallback(
+    (eventType: string, detail?: string) => {
+      if (typeof window === 'undefined') return
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventType,
+          lang,
+          path: window.location.pathname,
+          referrer: document.referrer || undefined,
+          detail,
+        }),
+        keepalive: true,
+      }).catch(() => {})
+    },
+    [lang]
+  )
+
+  const syncConversation = useCallback(
+    (messages: ChatMessage[]) => {
+      if (!messages.length || typeof window === 'undefined') return
+      if (!conversationIdRef.current) {
+        conversationIdRef.current = `conv_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+      }
+      fetch('/api/conversations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          externalId: conversationIdRef.current,
+          lang,
+          referrer: document.referrer || undefined,
+          messages,
+        }),
+      }).catch(() => {})
+    },
+    [lang]
+  )
+
+  // Track initial pageview once per mount & handle legacy section routing
+  useEffect(() => {
+    if (!conversationIdRef.current) {
+      conversationIdRef.current = `conv_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+    }
+    if (!trackedRef.current.pageview) {
+      trackedRef.current.pageview = true
+      sendTrack('pageview')
+    }
+    if (initialSection) {
+      const targetMap: Record<string, string> = {
+        contact: 'contact',
+        freelancers: 'contact',
+        'saas-replacement': 'roi',
+        ai: 'cas-usage',
+        consulting: 'processus',
+        about: 'comparatif',
+      }
+      const targetId = targetMap[initialSection]
+      if (targetId) {
+        const el = document.getElementById(targetId)
+        if (el) {
+          setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 150)
+        }
+      }
+    }
+  }, [initialSection, sendTrack])
+
+  // Initialize Three.js scenes once scripts are available
+  useEffect(() => {
+    const win = window as Akemis3DWindow
+    if (!win.THREE || !win.AkemisSignature3D) return
+
+    const harbour = win.AkemisSignature3D.initHarbourFlow3D('hero-canvas')
+    harbourRef.current = harbour
+
+    const proc = win.AkemisSignature3D.initDeliveryProcess3D(
+      'process-canvas',
+      'process-overlay',
+      'process-connector',
+      (st) => {
+        setActiveStepIdx(st.index)
+        if (st.index > 0 && !trackedRef.current.engage3d) {
+          trackedRef.current.engage3d = true
+          sendTrack('engage_3d', st.short)
+        }
+      }
+    )
+    proc.updateLocale(t.steps)
+    processRef.current = proc
+
+    return () => {
+      harbour.dispose?.()
+      proc.dispose?.()
+      harbourRef.current = null
+      processRef.current = null
+    }
+  }, [scriptsTick, sendTrack, t.steps])
+
+  // Keep dialog scroll pinned to bottom when messages arrive
+  useEffect(() => {
+    if (scBodyRef.current) {
+      scBodyRef.current.scrollTop = scBodyRef.current.scrollHeight
+    }
+  }, [chatTopicLabel, chatSizeLabel, chatTranscript.length])
+
+  // ROI calculations
+  const roi = useMemo(() => {
+    const numLoc = lang.startsWith('zh')
+      ? 'en-US'
+      : lang === 'fr'
+        ? 'fr-FR'
+        : lang === 'de'
+          ? 'de-DE'
+          : lang === 'es'
+            ? 'es-ES'
+            : 'en-US'
+    const fmt = new Intl.NumberFormat(numLoc)
+    const saasMonthly = users * seatCost
+    const saas3y = saasMonthly * 36
+    const akBuild = 23000
+    const ak3y = akBuild + 350 * 36
+    const net = Math.max(0, saas3y - ak3y)
+    const payback = Math.max(3, Math.round(akBuild / Math.max(1, saasMonthly - 350)))
+    const maxV = Math.max(saas3y, ak3y)
+
+    return {
+      saas3yFmt: `€${fmt.format(saas3y)}`,
+      ak3yFmt: `€${fmt.format(ak3y)}`,
+      saasPct: Math.round((saas3y / maxV) * 100),
+      akPct: Math.round((ak3y / maxV) * 100),
+      saveLabel: net > 0 ? `+ €${fmt.format(net)}` : t.roiUnits.timeRoi,
+      paybackLabel: payback <= 36 ? `${payback} ${t.roiUnits.months}` : t.roiUnits.viaAi,
+      hoursYearFmt: fmt.format(hoursSaved * 48),
+    }
+  }, [hoursSaved, lang, seatCost, t.roiUnits.months, t.roiUnits.timeRoi, t.roiUnits.viaAi, users])
+
+  const handleLanguageChange = (nextLang: V4Locale) => {
+    try {
+      window.localStorage.setItem('akemis_lang', nextLang)
+      document.cookie = `akemis_lang=${nextLang}; path=/; max-age=31536000; samesite=lax`
+    } catch {
+      // ignore storage errors
+    }
+    router.push(`/${nextLang}`)
+  }
+
+  const handleScenarioClick = (key: 'devis' | 'saas' | 'finance') => {
+    setScenario(key)
+    harbourRef.current?.triggerScenario(SCENARIO_COLORS[key])
+  }
+
+  const handleStepPrev = () => {
+    if (processRef.current) {
+      processRef.current.prev()
+    } else {
+      setActiveStepIdx((i) => (i - 1 + t.steps.length) % t.steps.length)
+    }
+    if (!trackedRef.current.engage3d) {
+      trackedRef.current.engage3d = true
+      sendTrack('engage_3d')
+    }
+  }
+
+  const handleStepNext = () => {
+    if (processRef.current) {
+      processRef.current.next()
+    } else {
+      setActiveStepIdx((i) => (i + 1) % t.steps.length)
+    }
+    if (!trackedRef.current.engage3d) {
+      trackedRef.current.engage3d = true
+      sendTrack('engage_3d')
+    }
+  }
+
+  const markRoiEngaged = () => {
+    if (!trackedRef.current.engageRoi) {
+      trackedRef.current.engageRoi = true
+      sendTrack('engage_roi')
+    }
+  }
+
+  const openScoper = () => {
+    dialogRef.current?.showModal()
+    sendTrack('chatbot_open')
+  }
+
+  const closeScoper = () => {
+    dialogRef.current?.close()
+  }
+
+  const pickChatTopic = (id: string, label: string) => {
+    setChatTopicId(id)
+    setChatTopicLabel(label)
+    const nextMsgs: ChatMessage[] = [
+      ...chatTranscript,
+      { role: 'user', text: label, at: new Date().toISOString() },
+      { role: 'bot', text: t.chatAskSize, at: new Date().toISOString() },
+    ]
+    setChatTranscript(nextMsgs)
+    syncConversation(nextMsgs)
+  }
+
+  const pickChatSize = (size: string) => {
+    setChatSizeLabel(size)
+    const planSummary = `${t.chatReplyTpl.header}: ${chatTopicLabel ?? ''} (${size}) — ${t.chatReplyTpl.line1}; ${t.chatReplyTpl.line2}`
+    const nextMsgs: ChatMessage[] = [
+      ...chatTranscript,
+      { role: 'user', text: size, at: new Date().toISOString() },
+      { role: 'bot', text: planSummary, at: new Date().toISOString() },
+    ]
+    setChatTranscript(nextMsgs)
+    syncConversation(nextMsgs)
+  }
+
+  const handleChatSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const val = chatInput.trim()
+    if (!val) return
+    setChatInput('')
+    const nextMsgs: ChatMessage[] = [
+      ...chatTranscript,
+      { role: 'user', text: val, at: new Date().toISOString() },
+    ]
+    if (!chatTopicLabel) {
+      setChatTopicId('custom')
+      setChatTopicLabel(val)
+      setChatFreeNote(val)
+      nextMsgs.push({ role: 'bot', text: t.chatAskSize, at: new Date().toISOString() })
+    } else if (!chatSizeLabel) {
+      setChatSizeLabel(val)
+      nextMsgs.push({
+        role: 'bot',
+        text: `${t.chatReplyTpl.header}: ${chatTopicLabel} (${val})`,
+        at: new Date().toISOString(),
+      })
+    } else {
+      setChatFreeNote((prev) => (prev ? `${prev}\n${val}` : val))
+    }
+    setChatTranscript(nextMsgs)
+    syncConversation(nextMsgs)
+  }
+
+  const prefillFromChat = () => {
+    const topicMap: Record<string, number> = { devis: 2, saas: 1, finance: 0, custom: 0 }
+    setTopicIdx(chatTopicId ? (topicMap[chatTopicId] ?? 0) : 0)
+    const noteLine = chatFreeNote ? `\n${chatFreeNote}` : ''
+    setMessage(`[${chatTopicLabel ?? ''} · ${chatSizeLabel ?? ''}]${noteLine}\n`)
+    closeScoper()
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+    setTimeout(() => nameInputRef.current?.focus(), 350)
+  }
+
+  const resetChat = () => {
+    setChatTopicId(null)
+    setChatTopicLabel(null)
+    setChatSizeLabel(null)
+    setChatFreeNote('')
+    setChatTranscript([])
+  }
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const cleanName = name.trim()
+    const cleanEmail = email.trim()
+    const cleanMessage = message.trim()
+    if (!cleanName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanMessage.length < 3) {
+      setSubmitState({ status: 'error' })
+      return
+    }
+
+    setSubmitting(true)
+    const selectedTopic = t.formTopics[topicIdx] ?? t.formTopics[0]
+    const selectedHorizon = t.formHorizons[horizonIdx] ?? t.formHorizons[1]
+
+    const sub = encodeURIComponent(
+      `[Akemis · ${lang.toUpperCase()}] ${selectedTopic} — ${company.trim() || cleanName}`
+    )
+    const body = encodeURIComponent(
+      `Name: ${cleanName}\nEmail: ${cleanEmail}\nCompany: ${company.trim()}\nTopic: ${selectedTopic}\nTimeline: ${selectedHorizon}\n\nBrief:\n${cleanMessage}`
+    )
+    const mailtoHref = `mailto:contact@akemis.com?subject=${sub}&body=${body}`
+
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          company: company.trim() || undefined,
+          topic: selectedTopic,
+          horizon: selectedHorizon,
+          message: cleanMessage,
+          lang,
+          referrer: typeof document !== 'undefined' ? document.referrer || undefined : undefined,
+          conversationId: conversationIdRef.current || undefined,
+          conversation: chatTranscript.length ? chatTranscript : undefined,
+          website: honeypot,
+        }),
+      })
+
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; delivered?: boolean } | null
+      if (res.ok && data?.ok) {
+        setSubmitState({
+          status: data.delivered ? 'delivered' : 'fallback',
+          mailtoHref,
+        })
+      } else {
+        setSubmitState({ status: 'fallback', mailtoHref })
+      }
+    } catch {
+      setSubmitState({ status: 'fallback', mailtoHref })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <>
+      <Script
+        src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"
+        strategy="afterInteractive"
+        onLoad={() => setScriptsTick((n) => n + 1)}
+      />
+      <Script
+        src="/scripts/akemis-signature-3d.js"
+        strategy="afterInteractive"
+        onLoad={() => setScriptsTick((n) => n + 1)}
+      />
+
+      {/* HEADER */}
+      <header className="site-header">
+        <div className="container header-inner">
+          <Link href={`/${lang}`} className="brand-link" aria-label="Akemis">
+            <Image
+              src="/images/logo.png"
+              alt="Akemis"
+              width={140}
+              height={34}
+              priority
+              style={{ height: 34, width: 'auto' }}
+            />
+            <span className="brand-divider" aria-hidden="true" />
+            <span className="brand-loc">{t.brandSub}</span>
+          </Link>
+
+          <nav className="nav" aria-label="Primary navigation">
+            <a href="#cas-usage">{t.navApps}</a>
+            <a href="#processus">{t.navProcess}</a>
+            <a href="#roi">{t.navRoi}</a>
+            <a href="#comparatif">{t.navCompare}</a>
+            <a href="#faq">{t.navFaq}</a>
+          </nav>
+
+          <div className="header-right">
+            <div className="lang-picker" title="Language / Langue">
+              <span aria-hidden="true">🌐</span>
+              <label htmlFor="lang-select" className="sr-only">
+                Language
+              </label>
+              <select
+                id="lang-select"
+                aria-label="Language"
+                value={lang}
+                onChange={(e) => handleLanguageChange(e.target.value as V4Locale)}
+              >
+                {LANG_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <a href="#contact" className="btn btn-primary">
+              {t.navCta}
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main id="main">
+        {/* HERO */}
+        <section className="hero-stage">
+          <canvas id="hero-canvas" aria-hidden="true" />
+          <div className="container hero-grid">
+            <div>
+              <span className="eyebrow">
+                <span className="eyebrow-dot" />
+                <span>{t.eyebrow}</span>
+              </span>
+              <h1>
+                {t.heroH1Prefix}
+                <em>{t.heroH1Em}</em>
+                {t.heroH1Suffix}
+              </h1>
+              <p className="hero-sub">{t.heroSub}</p>
+              <div className="hero-ctas">
+                <a href="#contact" className="btn btn-primary">
+                  {t.ctaPrimary}
+                </a>
+                <a href="#processus" className="btn btn-glass">
+                  {t.ctaSecondary}
+                </a>
+              </div>
+              <div className="hk-coords">{t.coords}</div>
+            </div>
+
+            <aside className="hero-card" aria-label={t.hcTitle}>
+              <div className="hc-top">
+                <small>{t.hcTitle}</small>
+                <span className="hc-badge">{t.hcBadge}</span>
+              </div>
+              <div className="seg-tabs" role="group" aria-label={t.hcTitle}>
+                {(['devis', 'saas', 'finance'] as const).map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className="seg-tab"
+                    aria-pressed={scenario === key}
+                    onClick={() => handleScenarioClick(key)}
+                  >
+                    {t.hcTabs[key]}
+                  </button>
+                ))}
+              </div>
+              <div aria-live="polite">
+                {t.scenarios[scenario].map((row) => (
+                  <div className="hc-row" key={row.t}>
+                    <div>
+                      <strong>{row.t}</strong>
+                      <span>{row.s}</span>
+                    </div>
+                    <span className="hc-pill">{row.b}</span>
+                  </div>
+                ))}
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        {/* METRICS RIBBON */}
+        <div className="metrics-bar">
+          <div className="container metrics-grid">
+            {t.metrics.map((m) => (
+              <div className="metric-cell" key={m.v}>
+                <strong>{m.v}</strong>
+                <span>{m.l}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 3 USE CASES */}
+        <section id="cas-usage" className="section">
+          <div className="container">
+            <div className="section-head">
+              <span className="kicker">{t.casesKicker}</span>
+              <h2>{t.casesH2}</h2>
+              <p>{t.casesP}</p>
+            </div>
+            <div className="cases-grid">
+              {t.cases.map((c) => (
+                <article className="case-card" key={c.h}>
+                  <div className="mini-ui" aria-hidden="true">
+                    {c.bars.map(([txt, badge, cls], bi) => (
+                      <div className="mini-bar" key={txt}>
+                        {bi === 1 ? <strong>{txt}</strong> : <span>{txt}</span>}
+                        <span className={`mini-chip ${cls}`}>{badge}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="case-body">
+                    <h3>{c.h}</h3>
+                    <p>{c.p}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* UNIFIED 5-STEP 3D DELIVERY PROCESS */}
+        <section id="processus" className="section process-section">
+          <div className="container">
+            <div className="section-head">
+              <span className="kicker">{t.procKicker}</span>
+              <h2>{t.procH2}</h2>
+              <p>{t.procP}</p>
+            </div>
+
+            <div className="process-shell">
+              <div className="process-stage">
+                <span className="process-hint">{t.procHint}</span>
+                <canvas
+                  id="process-canvas"
+                  aria-label="Interactive 3D 5-step delivery process"
+                />
+                <div id="process-overlay" />
+                <div id="process-connector" className="process-connector" aria-hidden="true" />
+
+                <div className="process-detail" aria-live="polite">
+                  <div>
+                    <div className="step-meta">
+                      <span className="step-num-badge">
+                        {t.lblStep} {activeStep.num} / 05
+                      </span>
+                      <span className="step-duration">{activeStep.duration}</span>
+                    </div>
+                    <h3>{activeStep.title}</h3>
+                    <div className="step-tags">
+                      {activeStep.tags.map((tag) => (
+                        <span className="step-tag" key={tag}>
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="step-summary">{activeStep.summary}</p>
+                    <div className="step-nav">
+                      <button type="button" onClick={handleStepPrev}>
+                        {t.lblPrev}
+                      </button>
+                      <button type="button" className="next-btn" onClick={handleStepNext}>
+                        {t.lblNext}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="role-card">
+                      <small>{t.lblAkemisDoes}</small>
+                      <p>{activeStep.akemisDoes}</p>
+                    </div>
+                    <div className="role-card">
+                      <small>{t.lblClientDoes}</small>
+                      <p>{activeStep.clientDoes}</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="deliverable-card">
+                      <small>{t.lblDeliverable}</small>
+                      <strong>{activeStep.deliverable}</strong>
+                    </div>
+                    <div className="guarantee-card">
+                      <strong>{t.lblGuarantee}</strong>
+                      <span>{activeStep.guarantee}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ROI SIMULATOR */}
+        <section id="roi" className="section roi-band">
+          <div className="container">
+            <div className="section-head">
+              <span className="kicker">{t.roiKicker}</span>
+              <h2>{t.roiH2}</h2>
+              <p>{t.roiP}</p>
+            </div>
+
+            <div className="roi-card">
+              <div>
+                <div className="slider-block">
+                  <div className="slider-label">
+                    <label htmlFor="r-users">{t.roiUsers}</label>
+                    <strong>
+                      {users} {t.roiUnits.users}
+                    </strong>
+                  </div>
+                  <input
+                    id="r-users"
+                    type="range"
+                    min={5}
+                    max={150}
+                    step={5}
+                    value={users}
+                    onChange={(e) => {
+                      setUsers(Number(e.target.value))
+                      markRoiEngaged()
+                    }}
+                  />
+                </div>
+
+                <div className="slider-block">
+                  <div className="slider-label">
+                    <label htmlFor="r-seat">{t.roiSeat}</label>
+                    <strong>
+                      €{seatCost} {t.roiUnits.month}
+                    </strong>
+                  </div>
+                  <input
+                    id="r-seat"
+                    type="range"
+                    min={30}
+                    max={250}
+                    step={5}
+                    value={seatCost}
+                    onChange={(e) => {
+                      setSeatCost(Number(e.target.value))
+                      markRoiEngaged()
+                    }}
+                  />
+                </div>
+
+                <div className="slider-block">
+                  <div className="slider-label">
+                    <label htmlFor="r-hours">{t.roiHours}</label>
+                    <strong>
+                      {hoursSaved} {t.roiUnits.week}
+                    </strong>
+                  </div>
+                  <input
+                    id="r-hours"
+                    type="range"
+                    min={5}
+                    max={60}
+                    step={5}
+                    value={hoursSaved}
+                    onChange={(e) => {
+                      setHoursSaved(Number(e.target.value))
+                      markRoiEngaged()
+                    }}
+                  />
+                </div>
+
+                <div className="roi-bars">
+                  <div className="bar-item">
+                    <small>
+                      <span>{t.roiBarSaas}</span>
+                      <strong>{roi.saas3yFmt}</strong>
+                    </small>
+                    <div className="bar-track">
+                      <div className="bar-fill bar-saas" style={{ width: `${roi.saasPct}%` }} />
+                    </div>
+                  </div>
+                  <div className="bar-item">
+                    <small>
+                      <span>{t.roiBarAk}</span>
+                      <strong>{roi.ak3yFmt}</strong>
+                    </small>
+                    <div className="bar-track">
+                      <div className="bar-fill bar-akemis" style={{ width: `${roi.akPct}%` }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="roi-output" aria-live="polite">
+                <small>{t.roiNetLabel}</small>
+                <div className="roi-big">{roi.saveLabel}</div>
+                <p style={{ margin: 0, color: '#cbd5e1', fontSize: 14.5 }}>
+                  {t.roiNotePrefix}
+                  {roi.hoursYearFmt}
+                  {t.roiNoteSuffix}
+                </p>
+                <div className="roi-sub-grid">
+                  <div>
+                    <small>{t.roiPaybackLabel}</small>
+                    <strong>{roi.paybackLabel}</strong>
+                  </div>
+                  <div>
+                    <small>{t.roiNewHireLabel}</small>
+                    <strong>{t.roiNewHireVal}</strong>
+                  </div>
+                </div>
+                <a
+                  href="#contact"
+                  className="btn btn-primary"
+                  style={{ width: '100%', background: '#2554e8' }}
+                >
+                  {t.roiCta}
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* COMPARISON + AKEMIS LEDGER / INDEPENDENTS */}
+        <section id="comparatif" className="section">
+          <div className="container">
+            <div className="section-head">
+              <span className="kicker">{t.cmpKicker}</span>
+              <h2>{t.cmpH2}</h2>
+            </div>
+
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    {t.cmpHeaders.map((h, i) => (
+                      <th key={h} className={i === 1 ? 'col-akemis' : undefined}>
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {t.cmpRows.map((row) => (
+                    <tr key={row[0]}>
+                      {row.map((cell, i) => (
+                        <td key={`${row[0]}-${i}`} className={i === 1 ? 'col-akemis' : undefined}>
+                          {i === 0 ? <strong>{cell}</strong> : cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="dual-proof">
+              <article className="proof-card">
+                <span className="kicker" style={{ marginBottom: 8 }}>
+                  {t.ledgerKicker}
+                </span>
+                <h3>{t.ledgerH3}</h3>
+                <p>
+                  <strong>{t.ledgerPBold}</strong>
+                  {t.ledgerPRest}
+                </p>
+              </article>
+
+              <article className="proof-card muted-bg">
+                <span className="kicker" style={{ marginBottom: 8 }}>
+                  {t.indepKicker}
+                </span>
+                <h3>{t.indepH3}</h3>
+                <p style={{ marginBottom: 18 }}>{t.indepP}</p>
+                <a
+                  href="#contact"
+                  className="btn btn-glass"
+                  onClick={() => setTopicIdx(3)}
+                >
+                  {t.indepCta}
+                </a>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="section" style={{ paddingTop: 10 }}>
+          <div className="container faq-grid">
+            <div>
+              <span className="kicker">{t.faqKicker}</span>
+              <h2>{t.faqH2}</h2>
+              <p style={{ color: 'var(--ink-soft)', marginTop: 12 }}>{t.faqP}</p>
+            </div>
+            <div>
+              {t.faqs.map(([q, a], idx) => (
+                <details key={q} open={idx === 0}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CONTACT */}
+        <section id="contact" className="section contact-section">
+          <div className="container contact-grid">
+            <div>
+              <span className="kicker">{t.contactKicker}</span>
+              <h2>{t.contactH2}</h2>
+              <p style={{ color: 'var(--ink-soft)', fontSize: 17, marginTop: 14 }}>
+                {t.contactP}
+              </p>
+              <ul className="commit-list">
+                {t.commits.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+                <li>
+                  {t.directEmail}{' '}
+                  <a
+                    href="mailto:contact@akemis.com"
+                    style={{
+                      color: 'var(--accent)',
+                      fontWeight: 700,
+                      textDecoration: 'underline',
+                      marginLeft: 4,
+                    }}
+                  >
+                    contact@akemis.com
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="contact-card">
+              <form onSubmit={handleContactSubmit} noValidate>
+                <div className="hp-field" aria-hidden="true">
+                  <label htmlFor="website-hp">Website</label>
+                  <input
+                    id="website-hp"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </div>
+
+                <div className="field">
+                  <label>{t.formTopicLbl}</label>
+                  <div className="chip-group" role="group" aria-label={t.formTopicLbl}>
+                    {t.formTopics.map((tp, i) => (
+                      <button
+                        key={tp}
+                        type="button"
+                        className="chip"
+                        aria-pressed={i === topicIdx}
+                        onClick={() => setTopicIdx(i)}
+                      >
+                        {tp}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="field">
+                    <label htmlFor="name">{t.formName}</label>
+                    <input
+                      ref={nameInputRef}
+                      id="name"
+                      name="name"
+                      required
+                      placeholder="Alex Morgan"
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="email">{t.formEmail}</label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      required
+                      placeholder="alex@company.com"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-row">
+                  <div className="field">
+                    <label htmlFor="company">{t.formCompany}</label>
+                    <input
+                      id="company"
+                      name="company"
+                      autoComplete="organization"
+                      value={company}
+                      onChange={(e) => setCompany(e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="horizon">{t.formHorizon}</label>
+                    <select
+                      id="horizon"
+                      name="horizon"
+                      value={horizonIdx}
+                      onChange={(e) => setHorizonIdx(Number(e.target.value))}
+                    >
+                      {t.formHorizons.map((h, i) => (
+                        <option key={h} value={i}>
+                          {h}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="message">{t.formMsg}</label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    required
+                    placeholder={t.formMsgPh}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  style={{ width: '100%' }}
+                  disabled={submitting}
+                >
+                  {submitting ? t.formSending : t.formSubmit}
+                </button>
+
+                {submitState.status === 'delivered' && (
+                  <div className="form-feedback" role="status" aria-live="polite">
+                    <strong>✓ {t.formSuccess}</strong>
+                  </div>
+                )}
+
+                {submitState.status === 'fallback' && (
+                  <div className="form-feedback" role="status" aria-live="polite">
+                    <strong>{t.formSuccess}</strong>{' '}
+                    {submitState.mailtoHref && (
+                      <a
+                        href={submitState.mailtoHref}
+                        style={{ textDecoration: 'underline', fontWeight: 700, marginLeft: 4 }}
+                      >
+                        {t.formFallbackMail}
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                {submitState.status === 'error' && (
+                  <div className="form-feedback error" role="alert">
+                    {t.formName} / {t.formEmail} / {t.formMsg}
+                  </div>
+                )}
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div className="container footer-inner">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <Image
+              src="/images/logo.png"
+              alt="Akemis"
+              width={115}
+              height={28}
+              style={{ height: 28, width: 'auto' }}
+            />
+            <span>{t.footerCopy}</span>
+          </div>
+          <div className="footer-links">
+            <a
+              href="https://ledger.akemis.com/website-leads"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ledger-link"
+            >
+              Akemis Ledger
+            </a>
+            <a href="/llms.txt">llms.txt</a>
+            <Link href="/creators/privacy">Privacy</Link>
+            <Link href="/creators/terms">Terms</Link>
+            <a href="mailto:contact@akemis.com">contact@akemis.com</a>
+          </div>
+        </div>
+      </footer>
+
+      {/* REDESIGNED AGENTIC SCOPING CHATBOT (Zero DeepSeek · Zero Data Retention) */}
+      <button
+        type="button"
+        className="chat-launcher"
+        aria-haspopup="dialog"
+        aria-controls="scoper-dialog"
+        onClick={openScoper}
+      >
+        <span className="chat-dot" aria-hidden="true" />
+        <span>{t.chatLauncher}</span>
+      </button>
+
+      <dialog
+        ref={dialogRef}
+        id="scoper-dialog"
+        className="scoper-dialog"
+        aria-labelledby="sc-title"
+        onClick={(e) => {
+          if (e.target === dialogRef.current) closeScoper()
+        }}
+      >
+        <header className="sc-head">
+          <div>
+            <small>{t.chatBadge}</small>
+            <h2 id="sc-title">{t.chatTitle}</h2>
+          </div>
+          <button
+            type="button"
+            className="sc-close"
+            aria-label="Close"
+            onClick={closeScoper}
+          >
+            ×
+          </button>
+        </header>
+
+        <div ref={scBodyRef} className="sc-body" role="log" aria-live="polite">
+          <p className="sc-notice">{t.chatNotice}</p>
+          <div className="sc-msg bot">{t.chatWelcome}</div>
+
+          {!chatTopicLabel ? (
+            <div className="sc-choices">
+              {t.chatQuick.map((q) => (
+                <button
+                  key={q.id}
+                  type="button"
+                  className="sc-choice"
+                  onClick={() => pickChatTopic(q.id, q.label)}
+                >
+                  {q.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="sc-msg user">{chatTopicLabel}</div>
+              {!chatSizeLabel ? (
+                <>
+                  <div className="sc-msg bot">{t.chatAskSize}</div>
+                  <div className="sc-choices">
+                    {t.chatSizes.map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        className="sc-choice"
+                        onClick={() => pickChatSize(sz)}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="sc-msg user">{chatSizeLabel}</div>
+                  <div className="sc-msg bot">
+                    <strong>
+                      {t.chatReplyTpl.header} — {chatTopicLabel} ({chatSizeLabel})
+                    </strong>
+                    <br />• {t.chatReplyTpl.line1}
+                    <br />• {t.chatReplyTpl.line2}
+                    <br />• {t.chatReplyTpl.line3}
+                    <br />
+                    <br />
+                    {t.chatReplyTpl.cta}
+                  </div>
+                  <button type="button" className="sc-prefill-btn" onClick={prefillFromChat}>
+                    {t.chatPrefillBtn}
+                  </button>
+                  <button
+                    type="button"
+                    className="sc-choice"
+                    style={{ alignSelf: 'flex-start' }}
+                    onClick={resetChat}
+                  >
+                    ↺ {t.chatReset}
+                  </button>
+                </>
+              )}
+            </>
+          )}
+        </div>
+
+        <form className="sc-foot" onSubmit={handleChatSubmit}>
+          <input
+            type="text"
+            autoComplete="off"
+            placeholder={t.chatPlaceholder}
+            value={chatInput}
+            onChange={(e) => setChatInput(e.target.value)}
+          />
+          <button type="submit">{t.chatSend}</button>
+        </form>
+      </dialog>
+    </>
+  )
+}

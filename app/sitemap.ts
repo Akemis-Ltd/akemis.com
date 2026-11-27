@@ -1,6 +1,20 @@
-import type { MetadataRoute } from 'next';
-import { locales, routes, href } from '@/lib/content';
-export const dynamic = 'force-static';
+import type { MetadataRoute } from 'next'
+import { V4_LOCALES } from '@/lib/v4-i18n'
+
+export const dynamic = 'force-static'
+
 export default function sitemap(): MetadataRoute.Sitemap {
- return locales.flatMap(lang=>routes.map(route=>({url:`https://akemis.com${href(lang,route)}`,changeFrequency:'monthly' as const,priority:route===''?1:0.7,alternates:{languages:Object.fromEntries(locales.map(l=>[l,`https://akemis.com${href(l,route)}`]))}})));
+  const languages = Object.fromEntries(
+    V4_LOCALES.map((l) => [l, `https://akemis.com/${l}`])
+  )
+
+  return V4_LOCALES.map((lang) => ({
+    url: `https://akemis.com/${lang}`,
+    lastModified: new Date('2026-11-27'),
+    changeFrequency: 'weekly' as const,
+    priority: lang === 'en' ? 1.0 : 0.9,
+    alternates: {
+      languages,
+    },
+  }))
 }
