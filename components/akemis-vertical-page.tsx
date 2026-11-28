@@ -100,6 +100,27 @@ export function AkemisVerticalPage({
     }
   }, [lang, slug])
 
+  const trackBookingClick = (placement: string) => {
+    if (typeof window === 'undefined') return
+    const utm = utmRef.current
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        eventType: 'engage_3d',
+        lang,
+        path: `/${lang}/${slug}`,
+        referrer: document.referrer || undefined,
+        detail: `booking_click:${slug}:${placement}`,
+        ...(utm.utmSource ? { utmSource: utm.utmSource } : {}),
+        ...(utm.utmMedium ? { utmMedium: utm.utmMedium } : {}),
+        ...(utm.utmCampaign ? { utmCampaign: utm.utmCampaign } : {}),
+        ...(utm.utmContent ? { utmContent: utm.utmContent } : {}),
+      }),
+      keepalive: true,
+    }).catch(() => {})
+  }
+
   const handleLanguageChange = (nextLang: V4Locale) => {
     try {
       window.localStorage.setItem('akemis_lang', nextLang)
@@ -209,6 +230,17 @@ export function AkemisVerticalPage({
                 ))}
               </select>
             </div>
+            {BOOKING_URL && (
+              <a
+                href={BOOKING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-booking-header"
+                onClick={() => trackBookingClick('header')}
+              >
+                {magnet.bookingShort}
+              </a>
+            )}
             <a href="#contact" className="btn btn-primary">
               {chrome.navContact}
             </a>
@@ -237,6 +269,17 @@ export function AkemisVerticalPage({
               <a href="#contact" className="btn btn-primary">
                 {v.ctaPrimary}
               </a>
+              {BOOKING_URL && (
+                <a
+                  href={BOOKING_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-glass"
+                  onClick={() => trackBookingClick('hero')}
+                >
+                  {magnet.bookingShort}
+                </a>
+              )}
               <Link href={`/${lang}#roi`} className="btn btn-glass">
                 {v.ctaSecondary}
               </Link>
@@ -354,6 +397,22 @@ export function AkemisVerticalPage({
                   <li key={c}>{c}</li>
                 ))}
               </ul>
+
+              {BOOKING_URL && (
+                <div className="direct-booking-card">
+                  <h3>{magnet.bookingDirectTitle}</h3>
+                  <p>{magnet.bookingDirectSub}</p>
+                  <a
+                    href={BOOKING_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="booking-cta"
+                    onClick={() => trackBookingClick('contact')}
+                  >
+                    {magnet.bookingBtn}
+                  </a>
+                </div>
+              )}
             </div>
 
             <div className="contact-card">
@@ -449,6 +508,7 @@ export function AkemisVerticalPage({
                           target="_blank"
                           rel="noopener noreferrer"
                           className="booking-cta"
+                          onClick={() => trackBookingClick('post_submit')}
                         >
                           {magnet.bookingBtn}
                         </a>

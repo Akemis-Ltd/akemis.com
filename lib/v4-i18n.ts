@@ -1588,6 +1588,9 @@ export interface RoiMagnetCopy {
   doneMsg: string
   printBtn: string
   bookingBtn: string
+  bookingShort: string
+  bookingDirectTitle: string
+  bookingDirectSub: string
   docTitle: string
 }
 
@@ -1600,7 +1603,10 @@ export const ROI_MAGNET_COPY: Record<V4Locale, RoiMagnetCopy> = {
     submitBtn: 'Generate my 1-page Business Case',
     doneMsg: 'Ready! Your ROI Business Case has been generated and shared with our architects.',
     printBtn: 'Open / Print 1-page PDF ↗',
-    bookingBtn: 'Book your 30-min Architecture Call now →',
+    bookingBtn: 'Book an Architecture Call now →',
+    bookingShort: 'Book a call ↗',
+    bookingDirectTitle: 'Prefer to talk directly?',
+    bookingDirectSub: 'Pick a live slot on our calendar — instant confirmation and video link.',
     docTitle: 'Akemis — 36-Month SaaS Replacement Business Case',
   },
   fr: {
@@ -1611,7 +1617,10 @@ export const ROI_MAGNET_COPY: Record<V4Locale, RoiMagnetCopy> = {
     submitBtn: 'Générer mon Business Case 1 page',
     doneMsg: 'Prêt ! Votre Business Case ROI a été généré et transmis à nos architectes.',
     printBtn: 'Ouvrir / Imprimer le PDF 1 page ↗',
-    bookingBtn: 'Réserver mon appel Architecture (30 min) →',
+    bookingBtn: 'Réserver mon appel Architecture →',
+    bookingShort: 'Prendre RDV ↗',
+    bookingDirectTitle: 'Préférez-vous échanger directement ?',
+    bookingDirectSub: 'Choisissez un créneau en direct sur notre agenda — confirmation et lien visio immédiats.',
     docTitle: 'Akemis — Business Case Remplacement SaaS (36 mois)',
   },
   es: {
@@ -1622,7 +1631,10 @@ export const ROI_MAGNET_COPY: Record<V4Locale, RoiMagnetCopy> = {
     submitBtn: 'Generar mi Business Case de 1 página',
     doneMsg: '¡Listo! Su Business Case ROI se ha generado y enviado a nuestros arquitectos.',
     printBtn: 'Abrir / Imprimir PDF de 1 página ↗',
-    bookingBtn: 'Reservar llamada de arquitectura (30 min) →',
+    bookingBtn: 'Reservar llamada de arquitectura →',
+    bookingShort: 'Reservar cita ↗',
+    bookingDirectTitle: '¿Prefiere hablar directamente?',
+    bookingDirectSub: 'Elija un horario en nuestro calendario — confirmación y enlace de videollamada al instante.',
     docTitle: 'Akemis — Business Case Sustitución SaaS (36 meses)',
   },
   de: {
@@ -1633,7 +1645,10 @@ export const ROI_MAGNET_COPY: Record<V4Locale, RoiMagnetCopy> = {
     submitBtn: '1-Seiten Business Case erstellen',
     doneMsg: 'Bereit! Ihr ROI Business Case wurde erstellt und an unser Architektenteam übermittelt.',
     printBtn: '1-Seiten PDF öffnen / drucken ↗',
-    bookingBtn: '30-Min. Architektur-Gespräch direkt buchen →',
+    bookingBtn: 'Architektur-Gespräch direkt buchen →',
+    bookingShort: 'Termin buchen ↗',
+    bookingDirectTitle: 'Lieber direkt sprechen?',
+    bookingDirectSub: 'Wählen Sie direkt einen freien Termin im Kalender — sofortige Bestätigung & Video-Link.',
     docTitle: 'Akemis — 36-Monats SaaS-Ablösung Business Case',
   },
   'zh-Hans': {
@@ -1644,7 +1659,10 @@ export const ROI_MAGNET_COPY: Record<V4Locale, RoiMagnetCopy> = {
     submitBtn: '生成 1 页商业测算报告',
     doneMsg: '已生成！您的 ROI 商业测算报告已准备就绪并同步给 Akemis 架构师团队。',
     printBtn: '打开 / 打印 1 页 PDF ↗',
-    bookingBtn: '立即预约 30 分钟架构师评估 →',
+    bookingBtn: '立即预约架构师评估通话 →',
+    bookingShort: '预约通话 ↗',
+    bookingDirectTitle: '更倾向直接沟通？',
+    bookingDirectSub: '在我们的日历中直接选择时段 — 即时确认并自动生成视频会议链接。',
     docTitle: 'Akemis — 36 个月 SaaS 替代 ROI 商业测算',
   },
   'zh-Hant': {
@@ -1655,7 +1673,10 @@ export const ROI_MAGNET_COPY: Record<V4Locale, RoiMagnetCopy> = {
     submitBtn: '生成 1 頁商業試算報告',
     doneMsg: '已生成！您的 ROI 商業試算報告已準備就緒並同步給 Akemis 架構師團隊。',
     printBtn: '開啟 / 列印 1 頁 PDF ↗',
-    bookingBtn: '立即預約 30 分鐘架構師評估 →',
+    bookingBtn: '立即預約架構師評估通話 →',
+    bookingShort: '預約通話 ↗',
+    bookingDirectTitle: '更傾向直接溝通？',
+    bookingDirectSub: '在我們的行事曆中直接選擇時段 — 即時確認並自動產生視訊會議連結。',
     docTitle: 'Akemis — 36 個月 SaaS 替代 ROI 商業試算',
   },
 }

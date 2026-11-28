@@ -617,6 +617,17 @@ export function AkemisV4Site({
                 ))}
               </select>
             </div>
+            {BOOKING_URL && (
+              <a
+                href={BOOKING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-booking-header"
+                onClick={() => sendTrack('engage_3d', 'booking_click:header')}
+              >
+                {roiMagnet.bookingShort}
+              </a>
+            )}
             <a href="#contact" className="btn btn-primary">
               {t.navCta}
             </a>
@@ -644,6 +655,17 @@ export function AkemisV4Site({
                 <a href="#contact" className="btn btn-primary">
                   {t.ctaPrimary}
                 </a>
+                {BOOKING_URL && (
+                  <a
+                    href={BOOKING_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-glass"
+                    onClick={() => sendTrack('engage_3d', 'booking_click:hero')}
+                  >
+                    {roiMagnet.bookingShort}
+                  </a>
+                )}
                 <a href="#processus" className="btn btn-glass">
                   {t.ctaSecondary}
                 </a>
@@ -1097,6 +1119,22 @@ export function AkemisV4Site({
                   </a>
                 </li>
               </ul>
+
+              {BOOKING_URL && (
+                <div className="direct-booking-card">
+                  <h3>{roiMagnet.bookingDirectTitle}</h3>
+                  <p>{roiMagnet.bookingDirectSub}</p>
+                  <a
+                    href={BOOKING_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="booking-cta"
+                    onClick={() => sendTrack('engage_3d', 'booking_click:contact')}
+                  >
+                    {roiMagnet.bookingBtn}
+                  </a>
+                </div>
+              )}
             </div>
 
             <div className="contact-card">
@@ -1219,6 +1257,7 @@ export function AkemisV4Site({
                           target="_blank"
                           rel="noopener noreferrer"
                           className="booking-cta"
+                          onClick={() => sendTrack('engage_3d', 'booking_click:post_submit')}
                         >
                           {roiMagnet.bookingBtn}
                         </a>
