@@ -338,9 +338,59 @@ h2 { font-size: clamp(30px, 3.4vw, 44px); font-weight: 700; color: var(--navy); 
 .mini-chip { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--mint-bg); color: var(--mint-ink); white-space: nowrap; }
 .mini-chip.blue { background: var(--accent-soft); color: var(--accent); }
 .mini-chip.amber { background: #fef3c7; color: #92400e; }
-.case-body { padding: 26px 28px 30px; }
+.case-body { padding: 26px 28px 30px; display: flex; flex-direction: column; flex: 1; }
 .case-body h3 { font-size: 20px; color: var(--navy); margin-bottom: 10px; }
 .case-body p { margin: 0; font-size: 14.5px; color: var(--ink-soft); }
+.case-more {
+  display: inline-flex;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.case-more:hover { text-decoration: underline; }
+
+/* DEDICATED VERTICAL LANDING PAGES */
+.vert-hero {
+  padding: 68px 0 74px;
+  background:
+    linear-gradient(96deg, rgba(250, 249, 246, 0.96) 0%, rgba(250, 249, 246, 0.86) 56%, rgba(250, 249, 246, 0.25) 100%),
+    url("/images/bg-hk-harbour-editorial.jpg") right bottom / cover no-repeat;
+  border-bottom: 1px solid var(--line);
+}
+.vert-breadcrumb { font-size: 13px; font-weight: 600; color: var(--accent); }
+.vert-breadcrumb:hover { text-decoration: underline; }
+.ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.ba-card { border-radius: 22px; padding: 32px; border: 1px solid var(--line); background: var(--surface); }
+.ba-before { background: #fbfaf7; }
+.ba-after { background: #f2f6ff; border-color: #cbd9ff; }
+.ba-card h3 { font-size: 20px; color: var(--navy); margin-bottom: 16px; }
+.ba-card ul { margin: 0; padding-left: 18px; display: grid; gap: 10px; font-size: 14.5px; color: var(--ink-soft); }
+.ba-after ul { color: var(--ink); }
+.vert-case-box {
+  background: rgba(11, 18, 43, 0.68);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 24px;
+  padding: 40px;
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 36px;
+  align-items: center;
+}
+.vert-case-stats { display: grid; gap: 14px; }
+.vert-stat-tile {
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(147, 197, 253, 0.24);
+}
+.vert-stat-tile strong { display: block; font-family: var(--font-display); font-size: 24px; color: #86efac; line-height: 1.1; }
+.vert-stat-tile span { display: block; font-size: 12.5px; color: #cbd5e1; margin-top: 4px; }
+.vert-other-card { display: block; transition: transform 0.2s ease, border-color 0.2s ease; }
+.vert-other-card:hover { transform: translateY(-2px); border-color: var(--accent); }
 
 /* UNIFIED 5-STEP 3D DELIVERY PROCESS */
 .process-section { background: var(--surface); border-block: 1px solid var(--line); }
@@ -736,7 +786,7 @@ dialog.scoper-dialog::backdrop {
 }
 
 @media (max-width: 1020px) {
-  .hero-grid, .metrics-grid, .cases-grid, .process-detail, .roi-card, .dual-proof, .faq-grid, .contact-grid {
+  .hero-grid, .metrics-grid, .cases-grid, .process-detail, .roi-card, .dual-proof, .faq-grid, .contact-grid, .ba-grid, .vert-case-box {
     grid-template-columns: 1fr;
   }
   .process-stage { padding: 220px 16px 18px; }

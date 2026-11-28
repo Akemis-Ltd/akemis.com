@@ -6,6 +6,9 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Script from 'next/script'
 import { ROI_MAGNET_COPY, V4_DICT, type ProcessStepCopy, type V4Locale } from '@/lib/v4-i18n'
+import { VERTICAL_CHROME, type VerticalSlug } from '@/lib/v4-verticals'
+
+const CASE_CARD_SLUGS: VerticalSlug[] = ['ai-quoting', 'saas-replacement', 'finance-ai-workflows']
 
 interface UtmAttribution {
   utmSource?: string
@@ -702,22 +705,30 @@ export function AkemisV4Site({
               <p>{t.casesP}</p>
             </div>
             <div className="cases-grid">
-              {t.cases.map((c) => (
-                <article className="case-card" key={c.h}>
-                  <div className="mini-ui" aria-hidden="true">
-                    {c.bars.map(([txt, badge, cls], bi) => (
-                      <div className="mini-bar" key={txt}>
-                        {bi === 1 ? <strong>{txt}</strong> : <span>{txt}</span>}
-                        <span className={`mini-chip ${cls}`}>{badge}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="case-body">
-                    <h3>{c.h}</h3>
-                    <p>{c.p}</p>
-                  </div>
-                </article>
-              ))}
+              {t.cases.map((c, idx) => {
+                const targetSlug = CASE_CARD_SLUGS[idx]
+                return (
+                  <article className="case-card" key={c.h}>
+                    <div className="mini-ui" aria-hidden="true">
+                      {c.bars.map(([txt, badge, cls], bi) => (
+                        <div className="mini-bar" key={txt}>
+                          {bi === 1 ? <strong>{txt}</strong> : <span>{txt}</span>}
+                          <span className={`mini-chip ${cls}`}>{badge}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="case-body">
+                      <h3>{c.h}</h3>
+                      <p>{c.p}</p>
+                      {targetSlug && (
+                        <Link href={`/${lang}/${targetSlug}`} className="case-more">
+                          {VERTICAL_CHROME[lang].exploreBtn}
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                )
+              })}
             </div>
           </div>
         </section>

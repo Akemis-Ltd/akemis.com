@@ -23,6 +23,11 @@
 3. **Document & Finance Automation**: Multi-currency invoice extraction, 3-way order matching, anomaly alerts, and ERP/Ledger export.
 4. **Akemis Ledger**: Our own in-house billing and international operations platform—living proof of our product discipline.
 
+## Dedicated Solution Pages (All 6 Languages: `/en`, `/fr`, `/es`, `/de`, `/zh-Hans`, `/zh-Hant`)
+- **SaaS Replacement**: https://akemis.com/en/saas-replacement — Replace €3k–€15k/mo per-seat subscriptions with owned custom software (€0/seat, 6–14 month payback, 100% Git code ownership).
+- **Agentic AI Quoting & RFP Automation**: https://akemis.com/en/ai-quoting — Turn supplier PDF catalogs and Excel margin tables into line-by-line cited quotes 5× faster with deterministic math guardrails.
+- **Finance & Document AI Workflows**: https://akemis.com/en/finance-ai-workflows — Multi-currency invoice extraction, 3-way matching, bank reconciliation, and CFO approval trails proven inside Akemis Ledger.
+
 ## Contact & Languages
 - **Website**: https://akemis.com
 - **Email**: contact@akemis.com
