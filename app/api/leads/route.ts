@@ -119,6 +119,11 @@ export async function POST(request: Request) {
     const company = typeof raw.company === 'string' ? raw.company.trim().slice(0, 200) : undefined
     const lang = typeof raw.lang === 'string' ? raw.lang.trim().slice(0, 16) : 'en'
     const referrer = typeof raw.referrer === 'string' ? raw.referrer.slice(0, 1000) : undefined
+    const landingPath = typeof raw.landingPath === 'string' ? raw.landingPath.trim().slice(0, 500) : undefined
+    const utmSource = typeof raw.utmSource === 'string' ? raw.utmSource.trim().slice(0, 120) : undefined
+    const utmMedium = typeof raw.utmMedium === 'string' ? raw.utmMedium.trim().slice(0, 120) : undefined
+    const utmCampaign = typeof raw.utmCampaign === 'string' ? raw.utmCampaign.trim().slice(0, 160) : undefined
+    const utmContent = typeof raw.utmContent === 'string' ? raw.utmContent.trim().slice(0, 160) : undefined
     const topic = typeof raw.topic === 'string' ? raw.topic.trim().slice(0, 200) : undefined
     const horizon = typeof raw.horizon === 'string' ? raw.horizon.trim().slice(0, 120) : undefined
     const conversationId =
@@ -131,6 +136,11 @@ export async function POST(request: Request) {
       ...(company ? { company } : {}),
       lang,
       ...(referrer ? { referrer } : {}),
+      ...(landingPath ? { landingPath } : {}),
+      ...(utmSource ? { utmSource } : {}),
+      ...(utmMedium ? { utmMedium } : {}),
+      ...(utmCampaign ? { utmCampaign } : {}),
+      ...(utmContent ? { utmContent } : {}),
       ...(topic ? { topic } : {}),
       ...(horizon ? { horizon } : {}),
       message,

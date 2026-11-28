@@ -5,7 +5,27 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Script from 'next/script'
-import { V4_DICT, type ProcessStepCopy, type V4Locale } from '@/lib/v4-i18n'
+import { ROI_MAGNET_COPY, V4_DICT, type ProcessStepCopy, type V4Locale } from '@/lib/v4-i18n'
+
+interface UtmAttribution {
+  utmSource?: string
+  utmMedium?: string
+  utmCampaign?: string
+  utmContent?: string
+  landingPath?: string
+}
+
+const UTM_STORAGE_KEY = 'akemis_utm_attribution_v1'
+const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL || ''
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
 
 interface HarbourController {
   triggerScenario: (hex?: number) => void
@@ -78,6 +98,13 @@ export function AkemisV4Site({
   const [users, setUsers] = useState(30)
   const [seatCost, setSeatCost] = useState(95)
   const [hoursSaved, setHoursSaved] = useState(15)
+  const [roiMagnetOpen, setRoiMagnetOpen] = useState(false)
+  const [roiEmail, setRoiEmail] = useState('')
+  const [roiCompany, setRoiCompany] = useState('')
+  const [roiSending, setRoiSending] = useState(false)
+  const [roiSent, setRoiSent] = useState(false)
+  const roiMagnet = ROI_MAGNET_COPY[lang]
+  const utmRef = useRef<UtmAttribution>({})
 
   // Contact form state
   const [topicIdx, setTopicIdx] = useState(() => (initialSection === 'freelancers' ? 3 : 0))
@@ -114,6 +141,7 @@ export function AkemisV4Site({
   const sendTrack = useCallback(
     (eventType: string, detail?: string) => {
       if (typeof window === 'undefined') return
+      const utm = utmRef.current
       fetch('/api/track', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -123,6 +151,10 @@ export function AkemisV4Site({
           path: window.location.pathname,
           referrer: document.referrer || undefined,
           detail,
+          ...(utm.utmSource ? { utmSource: utm.utmSource } : {}),
+          ...(utm.utmMedium ? { utmMedium: utm.utmMedium } : {}),
+          ...(utm.utmCampaign ? { utmCampaign: utm.utmCampaign } : {}),
+          ...(utm.utmContent ? { utmContent: utm.utmContent } : {}),
         }),
         keepalive: true,
       }).catch(() => {})
@@ -150,8 +182,32 @@ export function AkemisV4Site({
     [lang]
   )
 
-  // Track initial pageview once per mount & handle legacy section routing
+  // Capture UTM attribution, track initial pageview once per mount & handle legacy section routing
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const params = new URLSearchParams(window.location.search)
+        const storedRaw = window.sessionStorage.getItem(UTM_STORAGE_KEY)
+        const stored: UtmAttribution = storedRaw ? JSON.parse(storedRaw) : {}
+        const fromUrl: UtmAttribution = {
+          utmSource: params.get('utm_source')?.trim() || undefined,
+          utmMedium: params.get('utm_medium')?.trim() || undefined,
+          utmCampaign: params.get('utm_campaign')?.trim() || undefined,
+          utmContent: params.get('utm_content')?.trim() || undefined,
+        }
+        const merged: UtmAttribution = {
+          utmSource: fromUrl.utmSource || stored.utmSource,
+          utmMedium: fromUrl.utmMedium || stored.utmMedium,
+          utmCampaign: fromUrl.utmCampaign || stored.utmCampaign,
+          utmContent: fromUrl.utmContent || stored.utmContent,
+          landingPath: stored.landingPath || `${window.location.pathname}${window.location.hash || ''}`,
+        }
+        utmRef.current = merged
+        window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(merged))
+      } catch {
+        // ignore storage errors
+      }
+    }
     if (!conversationIdRef.current) {
       conversationIdRef.current = `conv_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
     }
@@ -237,6 +293,9 @@ export function AkemisV4Site({
     const maxV = Math.max(saas3y, ak3y)
 
     return {
+      saas3y,
+      ak3y,
+      net,
       saas3yFmt: `€${fmt.format(saas3y)}`,
       ak3yFmt: `€${fmt.format(ak3y)}`,
       saasPct: Math.round((saas3y / maxV) * 100),
@@ -286,10 +345,58 @@ export function AkemisV4Site({
     }
   }
 
-  const markRoiEngaged = () => {
+  const markRoiEngaged = (nextUsers = users, nextSeat = seatCost, nextHours = hoursSaved) => {
     if (!trackedRef.current.engageRoi) {
       trackedRef.current.engageRoi = true
-      sendTrack('engage_roi')
+      const net3y = Math.max(0, nextUsers * nextSeat * 36 - (23000 + 350 * 36))
+      sendTrack('engage_roi', `users=${nextUsers};seat=${nextSeat};hours=${nextHours};net3y=${net3y}`)
+    }
+  }
+
+  const openPrintableRoiCase = () => {
+    if (typeof window === 'undefined') return
+    const org = roiCompany.trim() || 'Executive Summary'
+    const docHtml = `<!doctype html><html lang="${escapeHtml(lang)}"><head><meta charset="utf-8"/><title>${escapeHtml(roiMagnet.docTitle)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0f172a;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.55}header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #121c42;padding-bottom:16px;margin-bottom:24px}h1{font-size:22px;color:#121c42;margin:0}small{color:#64748b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.card{border:1px solid #e2e8f0;border-radius:12px;padding:16px;background:#faf9f6}.big{font-size:28px;font-weight:800;color:#115e43;margin-top:4px}.bar{background:#f1f5f9;border-radius:8px;padding:12px 16px;margin-bottom:10px;display:flex;justify-content:space-between}footer{margin-top:32px;padding-top:16px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;display:flex;justify-content:space-between}@media print{.noprint{display:none}}</style></head><body><header><div><small>AKEMIS LIMITED · SINCE 2003</small><h1>${escapeHtml(roiMagnet.docTitle)}</h1></div><button class="noprint" onclick="window.print()" style="background:#121c42;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">Print / Save PDF</button></header><p><strong>Prepared for:</strong> ${escapeHtml(org)} (${escapeHtml(roiEmail.trim() || 'Internal review')}) · <strong>Date:</strong> ${new Date().toISOString().slice(0, 10)}</p><div class="grid"><div class="card"><small>${escapeHtml(t.roiNetLabel)}</small><div class="big">${escapeHtml(roi.saveLabel)}</div></div><div class="card"><small>${escapeHtml(t.roiPaybackLabel)} · ${escapeHtml(t.roiNewHireLabel)}</small><div class="big" style="color:#121c42">${escapeHtml(roi.paybackLabel)} · ${escapeHtml(t.roiNewHireVal)}</div></div></div><div class="bar"><span>${escapeHtml(t.roiUsers)}: <strong>${users}</strong> · ${escapeHtml(t.roiSeat)}: <strong>€${seatCost}</strong></span><span>${escapeHtml(t.roiHours)}: <strong>${hoursSaved}h</strong> (~${escapeHtml(roi.hoursYearFmt)} h/yr)</span></div><div class="bar"><span>${escapeHtml(t.roiBarSaas)}</span><strong>${escapeHtml(roi.saas3yFmt)}</strong></div><div class="bar"><span>${escapeHtml(t.roiBarAk)}</span><strong>${escapeHtml(roi.ak3yFmt)}</strong></div><p style="margin-top:20px;font-size:14px;color:#334155"><strong>5-Step Delivery:</strong> Sources (Days 1–2) → Process &amp; Guardrails (Days 3–4) → Live Real-Data Prototype (Day 10) → Field Validation (Weeks 3–4) → Production &amp; 100% Git Code Ownership (Weeks 5–6). Zero per-seat licensing fees, hosted in your chosen cloud region worldwide.</p><footer><span>https://akemis.com · contact@akemis.com</span><span>Zero vendor lock-in · 100% client IP</span></footer></body></html>`
+    const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener,noreferrer')
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
+
+  const handleRoiMagnetSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const cleanEmail = roiEmail.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return
+    setRoiSending(true)
+    const detail = `users=${users};seat=${seatCost};hours=${hoursSaved};net3y=${roi.net}`
+    sendTrack('roi_pdf_requested', detail)
+    try {
+      const utm = utmRef.current
+      await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: roiCompany.trim() || cleanEmail.split('@')[0],
+          email: cleanEmail,
+          company: roiCompany.trim() || undefined,
+          topic: 'ROI Business Case (SaaS Replacement)',
+          horizon: t.formHorizons[2] ?? 'ROI Study',
+          message: `Requested 1-page 36-Month ROI Business Case:\n- Team size: ${users} users\n- Monthly SaaS spend: €${seatCost}/user/mo (${roi.saas3yFmt} over 36m)\n- Owned Akemis app (36m): ${roi.ak3yFmt}\n- Estimated 3-year net license savings: ${roi.saveLabel}\n- Estimated payback: ${roi.paybackLabel}\n- AI agent hours freed: ${hoursSaved}h/week (~${roi.hoursYearFmt}h/year)`,
+          lang,
+          referrer: typeof document !== 'undefined' ? document.referrer || undefined : undefined,
+          ...(utm.landingPath ? { landingPath: utm.landingPath } : {}),
+          ...(utm.utmSource ? { utmSource: utm.utmSource } : {}),
+          ...(utm.utmMedium ? { utmMedium: utm.utmMedium } : {}),
+          ...(utm.utmCampaign ? { utmCampaign: utm.utmCampaign } : {}),
+          ...(utm.utmContent ? { utmContent: utm.utmContent } : {}),
+        }),
+      })
+    } catch {
+      // still let visitor open their 1-page PDF summary
+    } finally {
+      setRoiSending(false)
+      setRoiSent(true)
+      openPrintableRoiCase()
     }
   }
 
@@ -411,6 +518,7 @@ export function AkemisV4Site({
     const mailtoHref = `mailto:contact@akemis.com?subject=${sub}&body=${body}`
 
     try {
+      const utm = utmRef.current
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -423,6 +531,11 @@ export function AkemisV4Site({
           message: cleanMessage,
           lang,
           referrer: typeof document !== 'undefined' ? document.referrer || undefined : undefined,
+          ...(utm.landingPath ? { landingPath: utm.landingPath } : {}),
+          ...(utm.utmSource ? { utmSource: utm.utmSource } : {}),
+          ...(utm.utmMedium ? { utmMedium: utm.utmMedium } : {}),
+          ...(utm.utmCampaign ? { utmCampaign: utm.utmCampaign } : {}),
+          ...(utm.utmContent ? { utmContent: utm.utmContent } : {}),
           conversationId: conversationIdRef.current || undefined,
           conversation: chatTranscript.length ? chatTranscript : undefined,
           website: honeypot,
@@ -708,8 +821,9 @@ export function AkemisV4Site({
                     step={5}
                     value={users}
                     onChange={(e) => {
-                      setUsers(Number(e.target.value))
-                      markRoiEngaged()
+                      const v = Number(e.target.value)
+                      setUsers(v)
+                      markRoiEngaged(v, seatCost, hoursSaved)
                     }}
                   />
                 </div>
@@ -729,8 +843,9 @@ export function AkemisV4Site({
                     step={5}
                     value={seatCost}
                     onChange={(e) => {
-                      setSeatCost(Number(e.target.value))
-                      markRoiEngaged()
+                      const v = Number(e.target.value)
+                      setSeatCost(v)
+                      markRoiEngaged(users, v, hoursSaved)
                     }}
                   />
                 </div>
@@ -750,8 +865,9 @@ export function AkemisV4Site({
                     step={5}
                     value={hoursSaved}
                     onChange={(e) => {
-                      setHoursSaved(Number(e.target.value))
-                      markRoiEngaged()
+                      const v = Number(e.target.value)
+                      setHoursSaved(v)
+                      markRoiEngaged(users, seatCost, v)
                     }}
                   />
                 </div>
@@ -803,6 +919,58 @@ export function AkemisV4Site({
                 >
                   {t.roiCta}
                 </a>
+
+                <button
+                  type="button"
+                  className="roi-magnet-toggle"
+                  aria-expanded={roiMagnetOpen}
+                  onClick={() => setRoiMagnetOpen((open) => !open)}
+                >
+                  {roiMagnet.toggleBtn}
+                </button>
+
+                {roiMagnetOpen && (
+                  <div className="roi-magnet-box">
+                    {roiSent ? (
+                      <div className="roi-magnet-done">
+                        <span>✓ {roiMagnet.doneMsg}</span>
+                        <button
+                          type="button"
+                          className="roi-magnet-toggle"
+                          style={{ marginTop: 0 }}
+                          onClick={openPrintableRoiCase}
+                        >
+                          {roiMagnet.printBtn}
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleRoiMagnetSubmit} style={{ display: 'grid', gap: 8 }}>
+                        <p>{roiMagnet.hint}</p>
+                        <input
+                          type="email"
+                          required
+                          placeholder={roiMagnet.emailPh}
+                          value={roiEmail}
+                          onChange={(e) => setRoiEmail(e.target.value)}
+                        />
+                        <input
+                          type="text"
+                          placeholder={roiMagnet.companyPh}
+                          value={roiCompany}
+                          onChange={(e) => setRoiCompany(e.target.value)}
+                        />
+                        <button
+                          type="submit"
+                          className="btn btn-primary"
+                          disabled={roiSending}
+                          style={{ width: '100%', padding: '10px 14px', fontSize: 13 }}
+                        >
+                          {roiSending ? t.formSending : roiMagnet.submitBtn}
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -1033,6 +1201,18 @@ export function AkemisV4Site({
                 {submitState.status === 'delivered' && (
                   <div className="form-feedback" role="status" aria-live="polite">
                     <strong>✓ {t.formSuccess}</strong>
+                    {BOOKING_URL && (
+                      <div>
+                        <a
+                          href={BOOKING_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="booking-cta"
+                        >
+                          {roiMagnet.bookingBtn}
+                        </a>
+                      </div>
+                    )}
                   </div>
                 )}
 

@@ -500,6 +500,59 @@ input[type="range"] { width: 100%; accent-color: #60a5fa; cursor: pointer; }
 .roi-big { font-family: var(--font-display); font-size: clamp(34px, 4.2vw, 50px); font-weight: 800; letter-spacing: -0.04em; color: #86efac; margin: 8px 0 12px; line-height: 1.05; }
 .roi-sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 18px 0 22px; margin-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 .roi-sub-grid strong { display: block; font-size: 20px; color: #fff; margin-top: 3px; }
+.roi-magnet-toggle {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(147, 197, 253, 0.32);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dbeafe;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.roi-magnet-toggle:hover { background: rgba(255, 255, 255, 0.12); border-color: #93c5fd; }
+.roi-magnet-box {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(147, 197, 253, 0.28);
+  display: grid;
+  gap: 8px;
+}
+.roi-magnet-box p { margin: 0; font-size: 12.5px; color: #cbd5e1; }
+.roi-magnet-box input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 13.5px;
+}
+.roi-magnet-box input::placeholder { color: #94a3b8; }
+.roi-magnet-done {
+  font-size: 12.5px;
+  color: #86efac;
+  display: grid;
+  gap: 8px;
+}
+.booking-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.booking-cta:hover { background: var(--accent); }
 
 /* COMPARISON + PROOF */
 .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-xs); }

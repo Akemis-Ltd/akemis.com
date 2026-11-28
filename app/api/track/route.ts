@@ -7,9 +7,16 @@ const ALLOWED_EVENTS = new Set([
   'pageview',
   'engage_3d',
   'engage_roi',
+  'roi_pdf_requested',
   'chatbot_open',
   'lead_submitted',
 ])
+
+function cleanStr(val: unknown, max: number): string | undefined {
+  if (typeof val !== 'string') return undefined
+  const trimmed = val.trim().slice(0, max)
+  return trimmed || undefined
+}
 
 export async function POST(request: Request) {
   try {
@@ -18,17 +25,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: 'invalid_json' }, { status: 400 })
     }
 
-    const candidate = typeof raw.eventType === 'string'
-      ? raw.eventType
-      : typeof raw.event === 'string'
-        ? raw.event
-        : 'pageview'
+    const candidate =
+      typeof raw.eventType === 'string'
+        ? raw.eventType
+        : typeof raw.event === 'string'
+          ? raw.event
+          : 'pageview'
 
     const eventType = ALLOWED_EVENTS.has(candidate) ? candidate : 'pageview'
-    const lang = typeof raw.lang === 'string' ? raw.lang.slice(0, 16) : 'en'
-    const referrer = typeof raw.referrer === 'string' ? raw.referrer.slice(0, 1000) : undefined
+    const lang = cleanStr(raw.lang, 16) ?? 'en'
+    const referrer = cleanStr(raw.referrer, 1000)
     const path = typeof raw.path === 'string' && raw.path.startsWith('/') ? raw.path.slice(0, 500) : '/'
-    const detail = typeof raw.detail === 'string' ? raw.detail.slice(0, 500) : undefined
+    const detail = cleanStr(raw.detail, 500)
+    const utmSource = cleanStr(raw.utmSource, 120)
+    const utmMedium = cleanStr(raw.utmMedium, 120)
+    const utmCampaign = cleanStr(raw.utmCampaign, 160)
+    const utmContent = cleanStr(raw.utmContent, 160)
 
     const bridge = await forwardToAkemisLedger('event', {
       eventType,
@@ -36,6 +48,10 @@ export async function POST(request: Request) {
       ...(referrer ? { referrer } : {}),
       path,
       ...(detail ? { detail } : {}),
+      ...(utmSource ? { utmSource } : {}),
+      ...(utmMedium ? { utmMedium } : {}),
+      ...(utmCampaign ? { utmCampaign } : {}),
+      ...(utmContent ? { utmContent } : {}),
     })
 
     return NextResponse.json(

@@ -1578,3 +1578,84 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
     },
   },
 }
+
+export interface RoiMagnetCopy {
+  toggleBtn: string
+  hint: string
+  emailPh: string
+  companyPh: string
+  submitBtn: string
+  doneMsg: string
+  printBtn: string
+  bookingBtn: string
+  docTitle: string
+}
+
+export const ROI_MAGNET_COPY: Record<V4Locale, RoiMagnetCopy> = {
+  en: {
+    toggleBtn: 'Download / email my 1-page ROI Business Case (PDF) →',
+    hint: 'Enter your work email to open a print-ready 1-page CFO summary and receive our tailored review.',
+    emailPh: 'Work email *',
+    companyPh: 'Company (optional)',
+    submitBtn: 'Generate my 1-page Business Case',
+    doneMsg: 'Ready! Your ROI Business Case has been generated and shared with our architects.',
+    printBtn: 'Open / Print 1-page PDF ↗',
+    bookingBtn: 'Book your 30-min Architecture Call now →',
+    docTitle: 'Akemis — 36-Month SaaS Replacement Business Case',
+  },
+  fr: {
+    toggleBtn: 'Télécharger / recevoir mon Business Case ROI 1 page (PDF) →',
+    hint: 'Indiquez votre email pro pour ouvrir votre synthèse DAF prête à imprimer et recevoir notre retour.',
+    emailPh: 'Email professionnel *',
+    companyPh: 'Entreprise (optionnel)',
+    submitBtn: 'Générer mon Business Case 1 page',
+    doneMsg: 'Prêt ! Votre Business Case ROI a été généré et transmis à nos architectes.',
+    printBtn: 'Ouvrir / Imprimer le PDF 1 page ↗',
+    bookingBtn: 'Réserver mon appel Architecture (30 min) →',
+    docTitle: 'Akemis — Business Case Remplacement SaaS (36 mois)',
+  },
+  es: {
+    toggleBtn: 'Descargar / recibir mi Business Case ROI de 1 página (PDF) →',
+    hint: 'Indique su email profesional para abrir el resumen ejecutivo listo para imprimir.',
+    emailPh: 'Email profesional *',
+    companyPh: 'Empresa (opcional)',
+    submitBtn: 'Generar mi Business Case de 1 página',
+    doneMsg: '¡Listo! Su Business Case ROI se ha generado y enviado a nuestros arquitectos.',
+    printBtn: 'Abrir / Imprimir PDF de 1 página ↗',
+    bookingBtn: 'Reservar llamada de arquitectura (30 min) →',
+    docTitle: 'Akemis — Business Case Sustitución SaaS (36 meses)',
+  },
+  de: {
+    toggleBtn: '1-Seiten ROI Business Case herunterladen / anfordern (PDF) →',
+    hint: 'Geben Sie Ihre geschäftliche E-Mail ein, um die druckfertige CFO-Übersicht zu öffnen.',
+    emailPh: 'Geschäftliche E-Mail *',
+    companyPh: 'Unternehmen (optional)',
+    submitBtn: '1-Seiten Business Case erstellen',
+    doneMsg: 'Bereit! Ihr ROI Business Case wurde erstellt und an unser Architektenteam übermittelt.',
+    printBtn: '1-Seiten PDF öffnen / drucken ↗',
+    bookingBtn: '30-Min. Architektur-Gespräch direkt buchen →',
+    docTitle: 'Akemis — 36-Monats SaaS-Ablösung Business Case',
+  },
+  'zh-Hans': {
+    toggleBtn: '获取 1 页 ROI 商业测算报告（PDF）→',
+    hint: '输入工作邮箱，即可生成适合管理层审阅的 1 页可打印 ROI 报告并同步至架构师团队。',
+    emailPh: '工作邮箱 *',
+    companyPh: '公司名称（选填）',
+    submitBtn: '生成 1 页商业测算报告',
+    doneMsg: '已生成！您的 ROI 商业测算报告已准备就绪并同步给 Akemis 架构师团队。',
+    printBtn: '打开 / 打印 1 页 PDF ↗',
+    bookingBtn: '立即预约 30 分钟架构师评估 →',
+    docTitle: 'Akemis — 36 个月 SaaS 替代 ROI 商业测算',
+  },
+  'zh-Hant': {
+    toggleBtn: '取得 1 頁 ROI 商業試算報告（PDF）→',
+    hint: '輸入工作信箱，即可生成適合管理層審閱的 1 頁可列印 ROI 報告並同步給架構師團隊。',
+    emailPh: '工作信箱 *',
+    companyPh: '公司名稱（選填）',
+    submitBtn: '生成 1 頁商業試算報告',
+    doneMsg: '已生成！您的 ROI 商業試算報告已準備就緒並同步給 Akemis 架構師團隊。',
+    printBtn: '開啟 / 列印 1 頁 PDF ↗',
+    bookingBtn: '立即預約 30 分鐘架構師評估 →',
+    docTitle: 'Akemis — 36 個月 SaaS 替代 ROI 商業試算',
+  },
+}
