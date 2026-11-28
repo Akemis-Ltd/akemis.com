@@ -582,10 +582,15 @@ dialog.scoper-dialog {
   color: var(--ink);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
+  isolation: isolate;
+}
+dialog.scoper-dialog:modal {
+  overscroll-behavior: contain;
 }
 dialog.scoper-dialog::backdrop {
-  background: rgba(11, 18, 43, 0.28);
-  backdrop-filter: blur(4px);
+  background: rgba(11, 18, 43, 0.36);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 .sc-head {
   background: var(--navy);

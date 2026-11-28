@@ -9,6 +9,7 @@ import { V4_DICT, type ProcessStepCopy, type V4Locale } from '@/lib/v4-i18n'
 
 interface HarbourController {
   triggerScenario: (hex?: number) => void
+  setPaused?: (paused: boolean) => void
   dispose?: () => void
 }
 
@@ -18,6 +19,7 @@ interface ProcessController {
   getActiveIndex?: () => number
   next: () => void
   prev: () => void
+  setPaused?: (paused: boolean) => void
   dispose?: () => void
 }
 
@@ -292,12 +294,28 @@ export function AkemisV4Site({
   }
 
   const openScoper = () => {
-    dialogRef.current?.showModal()
+    const dlg = dialogRef.current
+    if (!dlg || dlg.open) return
+    harbourRef.current?.setPaused?.(true)
+    processRef.current?.setPaused?.(true)
+    dlg.showModal()
     sendTrack('chatbot_open')
   }
 
   const closeScoper = () => {
     dialogRef.current?.close()
+  }
+
+  const handleScoperClose = () => {
+    harbourRef.current?.setPaused?.(false)
+    processRef.current?.setPaused?.(false)
+  }
+
+  const pressedOutsideDialogRef = useRef(false)
+
+  const isOutsideDialog = (e: React.PointerEvent<HTMLDialogElement>, dlg: HTMLDialogElement) => {
+    const r = dlg.getBoundingClientRect()
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
   }
 
   const pickChatTopic = (id: string, label: string) => {
@@ -1089,8 +1107,20 @@ export function AkemisV4Site({
         id="scoper-dialog"
         className="scoper-dialog"
         aria-labelledby="sc-title"
-        onClick={(e) => {
-          if (e.target === dialogRef.current) closeScoper()
+        {...({ closedby: 'any' } as Record<string, string>)}
+        onClose={handleScoperClose}
+        onPointerDown={(e) => {
+          if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) return
+          const dlg = dialogRef.current
+          pressedOutsideDialogRef.current = dlg ? isOutsideDialog(e, dlg) : false
+        }}
+        onPointerUp={(e) => {
+          if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) return
+          const dlg = dialogRef.current
+          if (dlg && pressedOutsideDialogRef.current && isOutsideDialog(e, dlg)) {
+            dlg.close()
+          }
+          pressedOutsideDialogRef.current = false
         }}
       >
         <header className="sc-head">

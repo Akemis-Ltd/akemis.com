@@ -124,15 +124,42 @@
     let mx = 0, my = 0, boostSpeed = 0;
     let rafId = null;
     let disposed = false;
+    let externalPaused = false;
+    let inViewport = true;
+
+    function isPaused() {
+      return disposed || externalPaused || !inViewport || document.hidden;
+    }
+
+    function scheduleNext() {
+      if (prefersReduced || rafId !== null || isPaused()) return;
+      rafId = requestAnimationFrame(animate);
+    }
 
     function onPointerMove(e) {
+      if (isPaused()) return;
       mx = (e.clientX / window.innerWidth - 0.5) * 0.5;
       my = (e.clientY / window.innerHeight - 0.5) * 0.28;
     }
-    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+    let io = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((entries) => {
+        inViewport = entries.some((en) => en.isIntersecting);
+        if (!isPaused()) scheduleNext();
+      }, { threshold: 0.01 });
+      io.observe(canvas);
+    }
+
+    function onVisibility() {
+      if (!isPaused()) scheduleNext();
+    }
+    document.addEventListener("visibilitychange", onVisibility);
 
     const clock = new THREE.Clock();
     function animate() {
+      rafId = null;
       if (disposed) return;
       const t = clock.getElapsedTime();
       boostSpeed *= 0.94;
@@ -150,7 +177,7 @@
       group.rotation.x += (-my * 0.1 - group.rotation.x) * 0.03;
 
       renderer.render(scene, camera);
-      if (!prefersReduced) rafId = requestAnimationFrame(animate);
+      if (!prefersReduced && !isPaused()) rafId = requestAnimationFrame(animate);
     }
     animate();
 
@@ -158,12 +185,24 @@
       triggerScenario(hex) {
         if (hex) targetColor = new THREE.Color(hex);
         boostSpeed = 1.0;
+        if (!isPaused()) scheduleNext();
+      },
+      setPaused(flag) {
+        externalPaused = Boolean(flag);
+        if (externalPaused && rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        } else if (!isPaused()) {
+          scheduleNext();
+        }
       },
       dispose() {
         disposed = true;
-        if (rafId) cancelAnimationFrame(rafId);
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        if (io) io.disconnect();
         window.removeEventListener("resize", resize);
         window.removeEventListener("pointermove", onPointerMove);
+        document.removeEventListener("visibilitychange", onVisibility);
         renderer.dispose();
       },
     };
@@ -536,8 +575,37 @@
     const clock = new THREE.Clock();
     let rafId = null;
     let disposed = false;
+    let externalPaused = false;
+    let inViewport = true;
+    const lastLabelTransform = [];
+    let lastConnX = "";
+    let lastConnY = "";
+
+    function isPaused() {
+      return disposed || externalPaused || !inViewport || document.hidden;
+    }
+
+    function scheduleNext() {
+      if (prefersReduced || rafId !== null || isPaused()) return;
+      rafId = requestAnimationFrame(animate);
+    }
+
+    let io = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((entries) => {
+        inViewport = entries.some((en) => en.isIntersecting);
+        if (!isPaused()) scheduleNext();
+      }, { threshold: 0.01 });
+      io.observe(canvas);
+    }
+
+    function onVisibility() {
+      if (!isPaused()) scheduleNext();
+    }
+    document.addEventListener("visibilitychange", onVisibility);
 
     function animate() {
+      rafId = null;
       if (disposed) return;
       const t = clock.getElapsedTime();
       currentProgress += (targetProgress - currentProgress) * 0.08;
@@ -607,7 +675,11 @@
           projVec.project(camera);
           const lx = (projVec.x * 0.5 + 0.5) * width;
           const ly = (-projVec.y * 0.5 + 0.5) * height;
-          labelButtons[i].style.transform = `translate(-50%, -50%) translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px)`;
+          const nextTf = `translate(-50%, -50%) translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px)`;
+          if (lastLabelTransform[i] !== nextTf) {
+            lastLabelTransform[i] = nextTf;
+            labelButtons[i].style.transform = nextTf;
+          }
         }
       });
 
@@ -615,10 +687,16 @@
         activeProj.copy(nodes[activeIdx].g.position);
         activeProj.y -= 0.34;
         activeProj.project(camera);
-        const cx = (activeProj.x * 0.5 + 0.5) * width;
-        const cy = (-activeProj.y * 0.5 + 0.5) * height;
-        connector.style.left = `${cx.toFixed(1)}px`;
-        connector.style.top = `${cy.toFixed(1)}px`;
+        const cx = `${((activeProj.x * 0.5 + 0.5) * width).toFixed(1)}px`;
+        const cy = `${((-activeProj.y * 0.5 + 0.5) * height).toFixed(1)}px`;
+        if (lastConnX !== cx) {
+          lastConnX = cx;
+          connector.style.left = cx;
+        }
+        if (lastConnY !== cy) {
+          lastConnY = cy;
+          connector.style.top = cy;
+        }
       }
 
       if (!prefersReduced) {
@@ -630,7 +708,7 @@
       }
 
       renderer.render(scene, camera);
-      if (!prefersReduced) rafId = requestAnimationFrame(animate);
+      if (!prefersReduced && !isPaused()) rafId = requestAnimationFrame(animate);
     }
     animate();
 
@@ -640,12 +718,23 @@
       getActiveIndex() { return activeIdx; },
       next() { setStep((activeIdx + 1) % activeSteps.length); },
       prev() { setStep((activeIdx - 1 + activeSteps.length) % activeSteps.length); },
+      setPaused(flag) {
+        externalPaused = Boolean(flag);
+        if (externalPaused && rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        } else if (!isPaused()) {
+          scheduleNext();
+        }
+      },
       dispose() {
         disposed = true;
-        if (rafId) cancelAnimationFrame(rafId);
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        if (io) io.disconnect();
         window.removeEventListener("resize", resize);
         canvas.removeEventListener("pointermove", onCanvasPointerMove);
         canvas.removeEventListener("click", onCanvasClick);
+        document.removeEventListener("visibilitychange", onVisibility);
         if (overlay) overlay.innerHTML = "";
         renderer.dispose();
       },
