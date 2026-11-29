@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation'
 import Script from 'next/script'
 import { ROI_MAGNET_COPY, V4_DICT, type ProcessStepCopy, type V4Locale } from '@/lib/v4-i18n'
 import { VERTICAL_CHROME, type VerticalSlug } from '@/lib/v4-verticals'
+import { FIELD_PROOF_COPY } from '@/lib/v5-field-proof'
+import { AkemisFieldProof } from './akemis-field-proof'
 
 const CASE_CARD_SLUGS: VerticalSlug[] = ['ai-quoting', 'saas-replacement', 'finance-ai-workflows']
 
@@ -89,6 +91,7 @@ export function AkemisV4Site({
 }) {
   const router = useRouter()
   const t = V4_DICT[lang]
+  const fieldCopy = FIELD_PROOF_COPY[lang]
 
   // Hero scenario switcher
   const [scenario, setScenario] = useState<'devis' | 'saas' | 'finance'>('devis')
@@ -591,10 +594,10 @@ export function AkemisV4Site({
           </Link>
 
           <nav className="nav" aria-label="Primary navigation">
-            <a href="#cas-usage">{t.navApps}</a>
-            <a href="#processus">{t.navProcess}</a>
+            <a href="#realisations">{fieldCopy.navProof}</a>
+            <a href="#mcp">{fieldCopy.navMcp}</a>
+            <a href="#methode-terrain">{t.navProcess}</a>
             <a href="#roi">{t.navRoi}</a>
-            <a href="#comparatif">{t.navCompare}</a>
             <a href="#faq">{t.navFaq}</a>
           </nav>
 
@@ -754,6 +757,9 @@ export function AkemisV4Site({
             </div>
           </div>
         </section>
+
+        {/* V5 FIELD PROOF, NATIVE MCP & REAL DELIVERY METHODOLOGY */}
+        <AkemisFieldProof lang={lang} />
 
         {/* UNIFIED 5-STEP 3D DELIVERY PROCESS */}
         <section id="processus" className="section process-section">
