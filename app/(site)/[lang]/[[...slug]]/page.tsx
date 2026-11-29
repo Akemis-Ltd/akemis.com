@@ -2,51 +2,107 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { AkemisV4Site } from '@/components/akemis-v4-site'
 import { AkemisVerticalPage } from '@/components/akemis-vertical-page'
+import { AkemisPlaybooksPage } from '@/components/akemis-playbooks-page'
+import { AkemisLegalPage } from '@/components/akemis-legal-page'
 import { isV4Locale, V4_DICT, V4_LOCALES, type V4Locale } from '@/lib/v4-i18n'
 import { isVerticalSlug, VERTICAL_COPY, type VerticalSlug } from '@/lib/v4-verticals'
+import {
+  getPlaybookEntry,
+  isPlaybookSlug,
+  PLAYBOOK_SLUGS,
+  PLAYBOOKS_BUNDLE,
+  type PlaybookSlug,
+} from '@/lib/v5-playbooks'
+import { getLegalDoc, isLegalSlug, LEGAL_SLUGS, type LegalSlug } from '@/lib/v5-legal'
 
-const ALLOWED_SLUGS = [
-  '',
-  'ai',
-  'consulting',
-  'freelancers',
-  'about',
-  'contact',
-  'saas-replacement',
-  'ai-quoting',
-  'finance-ai-workflows',
-] as const
+const LEGACY_SECTIONS = ['', 'ai', 'consulting', 'freelancers', 'about', 'contact'] as const
+const VERTICAL_ROUTES = ['saas-replacement', 'ai-quoting', 'finance-ai-workflows'] as const
 
-type AllowedSlug = (typeof ALLOWED_SLUGS)[number]
+type ResolvedRoute =
+  | { kind: 'home'; section?: string }
+  | { kind: 'vertical'; slug: VerticalSlug }
+  | { kind: 'playbooks_hub' }
+  | { kind: 'playbook'; slug: PlaybookSlug }
+  | { kind: 'legal'; slug: LegalSlug }
+
 type Props = { params: Promise<{ lang: string; slug?: string[] }> }
 
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return ALLOWED_SLUGS.map((route) => ({ slug: route ? [route] : [] }))
+  const params: Array<{ slug: string[] }> = []
+  for (const r of LEGACY_SECTIONS) params.push({ slug: r ? [r] : [] })
+  for (const r of VERTICAL_ROUTES) params.push({ slug: [r] })
+  params.push({ slug: ['playbooks'] })
+  for (const p of PLAYBOOK_SLUGS) params.push({ slug: ['playbooks', p] })
+  for (const l of LEGAL_SLUGS) params.push({ slug: [l] })
+  return params
 }
 
 async function resolveParams(params: Props['params']): Promise<{
   lang: V4Locale
-  route: AllowedSlug
+  resolved: ResolvedRoute
 }> {
   const { lang, slug = [] } = await params
-  const route = slug.join('/')
-  if (!isV4Locale(lang) || !(ALLOWED_SLUGS as readonly string[]).includes(route)) {
-    notFound()
+  if (!isV4Locale(lang)) notFound()
+
+  if (slug.length === 0) {
+    return { lang, resolved: { kind: 'home' } }
   }
-  return { lang, route: route as AllowedSlug }
+
+  if (slug.length === 1) {
+    const seg = slug[0]
+    if ((LEGACY_SECTIONS as readonly string[]).includes(seg)) {
+      return { lang, resolved: { kind: 'home', section: seg } }
+    }
+    if (isVerticalSlug(seg)) {
+      return { lang, resolved: { kind: 'vertical', slug: seg } }
+    }
+    if (seg === 'playbooks') {
+      return { lang, resolved: { kind: 'playbooks_hub' } }
+    }
+    if (isLegalSlug(seg)) {
+      return { lang, resolved: { kind: 'legal', slug: seg } }
+    }
+  }
+
+  if (slug.length === 2 && slug[0] === 'playbooks' && isPlaybookSlug(slug[1])) {
+    return { lang, resolved: { kind: 'playbook', slug: slug[1] } }
+  }
+
+  notFound()
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { lang, route } = await resolveParams(params)
+  const { lang, resolved } = await resolveParams(params)
   const baseCopy = V4_DICT[lang]
-  const isVertical = isVerticalSlug(route)
-  const vCopy = isVertical ? VERTICAL_COPY[route][lang] : null
 
-  const title = vCopy ? vCopy.metaTitle : baseCopy.metaTitle
-  const description = vCopy ? vCopy.metaDesc : baseCopy.metaDesc
-  const suffix = isVertical ? `/${route}` : ''
+  let title = baseCopy.metaTitle
+  let description = baseCopy.metaDesc
+  let suffix = ''
+
+  if (resolved.kind === 'vertical') {
+    const vCopy = VERTICAL_COPY[resolved.slug][lang]
+    title = vCopy.metaTitle
+    description = vCopy.metaDesc
+    suffix = `/${resolved.slug}`
+  } else if (resolved.kind === 'playbooks_hub') {
+    const pb = PLAYBOOKS_BUNDLE[lang]
+    title = `${pb.hubTitle} | Akemis`
+    description = pb.hubSub
+    suffix = '/playbooks'
+  } else if (resolved.kind === 'playbook') {
+    const entry = getPlaybookEntry(lang, resolved.slug)
+    title = entry.metaTitle
+    description = entry.metaDesc
+    suffix = `/playbooks/${resolved.slug}`
+  } else if (resolved.kind === 'legal') {
+    const doc = getLegalDoc(lang, resolved.slug)
+    title = doc.metaTitle
+    description = doc.metaDesc
+    suffix = `/${resolved.slug}`
+  }
+
   const canonicalUrl = `/${lang}${suffix}`
 
   return {
@@ -77,7 +133,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: `https://akemis.com${canonicalUrl}`,
-      type: 'website',
+      type: resolved.kind === 'playbook' ? 'article' : 'website',
       siteName: 'Akemis Limited',
       locale: baseCopy.ogLocale,
       images: [
@@ -109,7 +165,7 @@ function buildOrgNode() {
     email: 'contact@akemis.com',
     foundingDate: '2003',
     disambiguatingDescription:
-      'Akemis Limited (akemis.com) is an international B2B software engineering studio based in Hong Kong since 2003, specializing in rapid custom and agentic AI application development and Akemis Ledger. Distinct from akemis.ch (fashion), akemi.de (chemicals), and akemi-consulting.fr (accounting).',
+      'Akemis Limited (akemis.com) is an international B2B software engineering studio based in Hong Kong since 2003, specializing in owned business applications, AI-operable (MCP) architectures, and multi-currency operations software. Distinct from akemis.ch, akemi.de, and akemi-consulting.fr.',
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Hong Kong',
@@ -128,7 +184,7 @@ function buildHomeJsonLd(lang: V4Locale) {
       buildOrgNode(),
       {
         '@type': 'ProfessionalService',
-        name: 'Rapid Custom & Agentic AI Application Development',
+        name: 'Owned Business Applications & AI-Operable (MCP) Software',
         provider: { '@id': 'https://akemis.com/#organization' },
         areaServed: 'Worldwide',
         description: copy.metaDesc,
@@ -150,10 +206,7 @@ function buildHomeJsonLd(lang: V4Locale) {
         mainEntity: copy.faqs.map(([q, a]) => ({
           '@type': 'Question',
           name: q,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: a,
-          },
+          acceptedAnswer: { '@type': 'Answer', text: a },
         })),
       },
     ],
@@ -178,12 +231,7 @@ function buildVerticalJsonLd(lang: V4Locale, slug: VerticalSlug) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Akemis', item: `https://akemis.com/${lang}` },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: v.formTopic,
-            item: `https://akemis.com/${lang}/${slug}`,
-          },
+          { '@type': 'ListItem', position: 2, name: v.formTopic, item: `https://akemis.com/${lang}/${slug}` },
         ],
       },
       {
@@ -191,30 +239,75 @@ function buildVerticalJsonLd(lang: V4Locale, slug: VerticalSlug) {
         mainEntity: v.faqs.map(([q, a]) => ({
           '@type': 'Question',
           name: q,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: a,
-          },
+          acceptedAnswer: { '@type': 'Answer', text: a },
         })),
       },
     ],
   }
 }
 
-export default async function SiteLocalePage({ params }: Props) {
-  const { lang, route } = await resolveParams(params)
+function buildPlaybookJsonLd(lang: V4Locale, slug: PlaybookSlug) {
+  const entry = getPlaybookEntry(lang, slug)
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrgNode(),
+      {
+        '@type': 'TechArticle',
+        headline: entry.title,
+        description: entry.metaDesc,
+        author: { '@id': 'https://akemis.com/#organization' },
+        publisher: { '@id': 'https://akemis.com/#organization' },
+        url: `https://akemis.com/${lang}/playbooks/${slug}`,
+        inLanguage: lang,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Akemis', item: `https://akemis.com/${lang}` },
+          { '@type': 'ListItem', position: 2, name: 'Playbooks', item: `https://akemis.com/${lang}/playbooks` },
+          { '@type': 'ListItem', position: 3, name: entry.title, item: `https://akemis.com/${lang}/playbooks/${slug}` },
+        ],
+      },
+    ],
+  }
+}
 
-  if (isVerticalSlug(route)) {
-    const jsonLd = buildVerticalJsonLd(lang, route)
+export default async function SiteLocalePage({ params }: Props) {
+  const { lang, resolved } = await resolveParams(params)
+
+  if (resolved.kind === 'vertical') {
+    const jsonLd = buildVerticalJsonLd(lang, resolved.slug)
     return (
       <>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <AkemisVerticalPage lang={lang} slug={route} />
+        <AkemisVerticalPage lang={lang} slug={resolved.slug} />
       </>
     )
+  }
+
+  if (resolved.kind === 'playbooks_hub') {
+    return <AkemisPlaybooksPage lang={lang} />
+  }
+
+  if (resolved.kind === 'playbook') {
+    const jsonLd = buildPlaybookJsonLd(lang, resolved.slug)
+    return (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <AkemisPlaybooksPage lang={lang} slug={resolved.slug} />
+      </>
+    )
+  }
+
+  if (resolved.kind === 'legal') {
+    return <AkemisLegalPage lang={lang} slug={resolved.slug} />
   }
 
   const jsonLd = buildHomeJsonLd(lang)
@@ -224,7 +317,7 @@ export default async function SiteLocalePage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <AkemisV4Site lang={lang} initialSection={route || undefined} />
+      <AkemisV4Site lang={lang} initialSection={resolved.section || undefined} />
     </>
   )
 }

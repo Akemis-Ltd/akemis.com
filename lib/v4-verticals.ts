@@ -160,7 +160,7 @@ export const VERTICAL_COPY: Record<VerticalSlug, Record<V4Locale, VerticalCopy>>
       formTopic: 'SaaS Replacement',
       formTitle: 'Get your custom 36-month SaaS replacement plan',
       formSub: 'Tell us which subscriptions or spreadsheets you want to replace and your team size. A senior architect prepares a concrete architecture + payback estimate within 24 business hours.',
-      formPlaceholder: 'e.g., We have 40 users across HubSpot + Airtable + Excel costing ~€4,800/month...',
+      formPlaceholder: 'e.g., We have 40 users across CRM + spreadsheets costing ~€4,800/month...',
       cardCta: 'Explore SaaS replacement →',
     },
     fr: {
@@ -215,7 +215,7 @@ export const VERTICAL_COPY: Record<VerticalSlug, Record<V4Locale, VerticalCopy>>
       formTopic: 'Remplacement SaaS',
       formTitle: 'Obtenez votre plan de remplacement SaaS sur 36 mois',
       formSub: "Indiquez les outils ou tableurs à remplacer et la taille de votre équipe. Un architecte senior prépare un diagnostic chiffré (architecture + amortissement) sous 24h ouvrées.",
-      formPlaceholder: 'Ex : 40 utilisateurs sur HubSpot + Airtable + Excel pour ~4 800 €/mois...',
+      formPlaceholder: 'Ex : 40 utilisateurs sur un CRM + tableurs pour ~4 800 €/mois...',
       cardCta: 'Voir le remplacement SaaS →',
     },
     es: {
@@ -270,7 +270,7 @@ export const VERTICAL_COPY: Record<VerticalSlug, Record<V4Locale, VerticalCopy>>
       formTopic: 'Sustitución de SaaS',
       formTitle: 'Solicite su plan de sustitución SaaS a 36 meses',
       formSub: 'Cuéntenos qué herramientas o hojas de cálculo quiere sustituir y cuántos usuarios son. Respuesta de un arquitecto senior en 24h laborables.',
-      formPlaceholder: 'Ej.: 40 usuarios entre CRM + Airtable + Excel con ~4.800 €/mes...',
+      formPlaceholder: 'Ej.: 40 usuarios entre CRM + hojas de cálculo con ~4.800 €/mes...',
       cardCta: 'Ver sustitución SaaS →',
     },
     de: {
@@ -325,7 +325,7 @@ export const VERTICAL_COPY: Record<VerticalSlug, Record<V4Locale, VerticalCopy>>
       formTopic: 'SaaS-Ablösung',
       formTitle: 'Individuellen 36-Monats-Ablöseplan anfragen',
       formSub: 'Nennen Sie Ihre aktuellen SaaS-Tools und Teamgröße. Ein Senior-Architekt liefert binnen 24 Werkstunden eine konkrete Einschätzung.',
-      formPlaceholder: 'z. B. 40 Nutzer auf HubSpot + Airtable + Excel für ca. 4.800 €/Monat...',
+      formPlaceholder: 'z. B. 40 Nutzer auf CRM + Tabellenkalkulation für ca. 4.800 €/Monat...',
       cardCta: 'SaaS-Ablösung ansehen →',
     },
     'zh-Hans': {
@@ -380,7 +380,7 @@ export const VERTICAL_COPY: Record<VerticalSlug, Record<V4Locale, VerticalCopy>>
       formTopic: '替代昂贵 SaaS',
       formTitle: '获取您的 36 个月 SaaS 替代评估方案',
       formSub: '告诉我们您目前使用的订阅软件与团队人数，资深架构师将在 24 个工作小时内提供架构与回本测算。',
-      formPlaceholder: '例如：40 名员工使用 CRM + Airtable + Excel，每月支出约 €4,800...',
+      formPlaceholder: '例如：40 名员工使用 CRM 与多个电子表格，每月支出约 €4,800...',
       cardCta: '了解 SaaS 替代方案 →',
     },
     'zh-Hant': {
@@ -435,7 +435,7 @@ export const VERTICAL_COPY: Record<VerticalSlug, Record<V4Locale, VerticalCopy>>
       formTopic: '替代昂貴 SaaS',
       formTitle: '取得您的 36 個月 SaaS 替代評估方案',
       formSub: '告訴我們您目前使用的訂閱軟體與團隊人數，資深架構師將在 24 個工作小時內提供架構與回本試算。',
-      formPlaceholder: '例如：40 名員工使用 CRM + Airtable + Excel，每月支出約 €4,800...',
+      formPlaceholder: '例如：40 名員工使用 CRM 與多個試算表，每月支出約 €4,800...',
       cardCta: '了解 SaaS 替代方案 →',
     },
   },

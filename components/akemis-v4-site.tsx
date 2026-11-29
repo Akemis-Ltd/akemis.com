@@ -7,8 +7,11 @@ import { useRouter } from 'next/navigation'
 import Script from 'next/script'
 import { ROI_MAGNET_COPY, V4_DICT, type ProcessStepCopy, type V4Locale } from '@/lib/v4-i18n'
 import { VERTICAL_CHROME, type VerticalSlug } from '@/lib/v4-verticals'
-import { FIELD_PROOF_COPY } from '@/lib/v5-field-proof'
+import { PLAYBOOKS_BUNDLE } from '@/lib/v5-playbooks'
+import { CONSENT_CHANGE_EVENT, hasAnalyticsConsent } from '@/lib/consent'
 import { AkemisFieldProof } from './akemis-field-proof'
+import { AkemisFooter } from './akemis-footer'
+import { AkemisPrivacyBanner } from './akemis-privacy-banner'
 
 const CASE_CARD_SLUGS: VerticalSlug[] = ['ai-quoting', 'saas-replacement', 'finance-ai-workflows']
 
@@ -91,7 +94,7 @@ export function AkemisV4Site({
 }) {
   const router = useRouter()
   const t = V4_DICT[lang]
-  const fieldCopy = FIELD_PROOF_COPY[lang]
+  const playbooksCopy = PLAYBOOKS_BUNDLE[lang]
 
   // Hero scenario switcher
   const [scenario, setScenario] = useState<'devis' | 'saas' | 'finance'>('devis')
@@ -146,7 +149,7 @@ export function AkemisV4Site({
 
   const sendTrack = useCallback(
     (eventType: string, detail?: string) => {
-      if (typeof window === 'undefined') return
+      if (typeof window === 'undefined' || !hasAnalyticsConsent()) return
       const utm = utmRef.current
       fetch('/api/track', {
         method: 'POST',
@@ -188,39 +191,49 @@ export function AkemisV4Site({
     [lang]
   )
 
-  // Capture UTM attribution, track initial pageview once per mount & handle legacy section routing
+  // Capture UTM attribution (only persisted when analytics consent is granted), track pageview, & handle legacy routing
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const params = new URLSearchParams(window.location.search)
-        const storedRaw = window.sessionStorage.getItem(UTM_STORAGE_KEY)
-        const stored: UtmAttribution = storedRaw ? JSON.parse(storedRaw) : {}
-        const fromUrl: UtmAttribution = {
-          utmSource: params.get('utm_source')?.trim() || undefined,
-          utmMedium: params.get('utm_medium')?.trim() || undefined,
-          utmCampaign: params.get('utm_campaign')?.trim() || undefined,
-          utmContent: params.get('utm_content')?.trim() || undefined,
+    const syncUtmAndPageview = () => {
+      if (typeof window === 'undefined') return
+      const allowed = hasAnalyticsConsent()
+      if (allowed) {
+        try {
+          const params = new URLSearchParams(window.location.search)
+          const storedRaw = window.sessionStorage.getItem(UTM_STORAGE_KEY)
+          const stored: UtmAttribution = storedRaw ? JSON.parse(storedRaw) : {}
+          const fromUrl: UtmAttribution = {
+            utmSource: params.get('utm_source')?.trim() || undefined,
+            utmMedium: params.get('utm_medium')?.trim() || undefined,
+            utmCampaign: params.get('utm_campaign')?.trim() || undefined,
+            utmContent: params.get('utm_content')?.trim() || undefined,
+          }
+          const merged: UtmAttribution = {
+            utmSource: fromUrl.utmSource || stored.utmSource,
+            utmMedium: fromUrl.utmMedium || stored.utmMedium,
+            utmCampaign: fromUrl.utmCampaign || stored.utmCampaign,
+            utmContent: fromUrl.utmContent || stored.utmContent,
+            landingPath:
+              stored.landingPath || `${window.location.pathname}${window.location.hash || ''}`,
+          }
+          utmRef.current = merged
+          window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(merged))
+        } catch {
+          // ignore storage errors
         }
-        const merged: UtmAttribution = {
-          utmSource: fromUrl.utmSource || stored.utmSource,
-          utmMedium: fromUrl.utmMedium || stored.utmMedium,
-          utmCampaign: fromUrl.utmCampaign || stored.utmCampaign,
-          utmContent: fromUrl.utmContent || stored.utmContent,
-          landingPath: stored.landingPath || `${window.location.pathname}${window.location.hash || ''}`,
+        if (!trackedRef.current.pageview) {
+          trackedRef.current.pageview = true
+          sendTrack('pageview')
         }
-        utmRef.current = merged
-        window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(merged))
-      } catch {
-        // ignore storage errors
+      } else {
+        utmRef.current = {}
       }
     }
+
     if (!conversationIdRef.current) {
       conversationIdRef.current = `conv_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
     }
-    if (!trackedRef.current.pageview) {
-      trackedRef.current.pageview = true
-      sendTrack('pageview')
-    }
+    syncUtmAndPageview()
+    window.addEventListener(CONSENT_CHANGE_EVENT, syncUtmAndPageview)
     if (initialSection) {
       const targetMap: Record<string, string> = {
         contact: 'contact',
@@ -238,6 +251,7 @@ export function AkemisV4Site({
         }
       }
     }
+    return () => window.removeEventListener(CONSENT_CHANGE_EVENT, syncUtmAndPageview)
   }, [initialSection, sendTrack])
 
   // Initialize Three.js scenes once scripts are available
@@ -567,7 +581,7 @@ export function AkemisV4Site({
   return (
     <>
       <Script
-        src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"
+        src="/vendor/three.min.js"
         strategy="afterInteractive"
         onLoad={() => setScriptsTick((n) => n + 1)}
       />
@@ -594,9 +608,9 @@ export function AkemisV4Site({
           </Link>
 
           <nav className="nav" aria-label="Primary navigation">
-            <a href="#realisations">{fieldCopy.navProof}</a>
-            <a href="#mcp">{fieldCopy.navMcp}</a>
-            <a href="#methode-terrain">{t.navProcess}</a>
+            <a href="#cas-usage">{t.navApps}</a>
+            <a href="#mcp">{playbooksCopy.navMcp}</a>
+            <Link href={`/${lang}/playbooks`}>{playbooksCopy.navPlaybooks}</Link>
             <a href="#roi">{t.navRoi}</a>
             <a href="#faq">{t.navFaq}</a>
           </nav>
@@ -1297,34 +1311,8 @@ export function AkemisV4Site({
         </section>
       </main>
 
-      <footer>
-        <div className="container footer-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <Image
-              src="/images/logo.png"
-              alt="Akemis"
-              width={115}
-              height={28}
-              style={{ height: 28, width: 'auto' }}
-            />
-            <span>{t.footerCopy}</span>
-          </div>
-          <div className="footer-links">
-            <a
-              href="https://ledger.akemis.com/website-leads"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ledger-link"
-            >
-              Akemis Ledger
-            </a>
-            <a href="/llms.txt">llms.txt</a>
-            <Link href="/creators/privacy">Privacy</Link>
-            <Link href="/creators/terms">Terms</Link>
-            <a href="mailto:contact@akemis.com">contact@akemis.com</a>
-          </div>
-        </div>
-      </footer>
+      <AkemisFooter lang={lang} />
+      <AkemisPrivacyBanner lang={lang} />
 
       {/* REDESIGNED AGENTIC SCOPING CHATBOT (Zero DeepSeek · Zero Data Retention) */}
       <button

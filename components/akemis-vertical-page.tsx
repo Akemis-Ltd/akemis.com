@@ -11,6 +11,9 @@ import {
   VERTICAL_SLUGS,
   type VerticalSlug,
 } from '@/lib/v4-verticals'
+import { CONSENT_CHANGE_EVENT, hasAnalyticsConsent } from '@/lib/consent'
+import { AkemisFooter } from './akemis-footer'
+import { AkemisPrivacyBanner } from './akemis-privacy-banner'
 
 interface UtmAttribution {
   utmSource?: string
@@ -61,47 +64,57 @@ export function AkemisVerticalPage({
   const trackedRef = useRef(false)
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
-    try {
-      const params = new URLSearchParams(window.location.search)
-      const storedRaw = window.sessionStorage.getItem(UTM_STORAGE_KEY)
-      const stored: UtmAttribution = storedRaw ? JSON.parse(storedRaw) : {}
-      const merged: UtmAttribution = {
-        utmSource: params.get('utm_source')?.trim() || stored.utmSource,
-        utmMedium: params.get('utm_medium')?.trim() || stored.utmMedium,
-        utmCampaign: params.get('utm_campaign')?.trim() || stored.utmCampaign,
-        utmContent: params.get('utm_content')?.trim() || stored.utmContent,
-        landingPath: stored.landingPath || window.location.pathname,
+    const syncAndTrack = () => {
+      if (typeof window === 'undefined') return
+      if (!hasAnalyticsConsent()) {
+        utmRef.current = {}
+        return
       }
-      utmRef.current = merged
-      window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(merged))
-    } catch {
-      // ignore storage errors
+      try {
+        const params = new URLSearchParams(window.location.search)
+        const storedRaw = window.sessionStorage.getItem(UTM_STORAGE_KEY)
+        const stored: UtmAttribution = storedRaw ? JSON.parse(storedRaw) : {}
+        const merged: UtmAttribution = {
+          utmSource: params.get('utm_source')?.trim() || stored.utmSource,
+          utmMedium: params.get('utm_medium')?.trim() || stored.utmMedium,
+          utmCampaign: params.get('utm_campaign')?.trim() || stored.utmCampaign,
+          utmContent: params.get('utm_content')?.trim() || stored.utmContent,
+          landingPath: stored.landingPath || window.location.pathname,
+        }
+        utmRef.current = merged
+        window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(merged))
+      } catch {
+        // ignore storage errors
+      }
+
+      if (!trackedRef.current) {
+        trackedRef.current = true
+        const utm = utmRef.current
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            eventType: 'pageview',
+            lang,
+            path: `/${lang}/${slug}`,
+            referrer: document.referrer || undefined,
+            ...(utm.utmSource ? { utmSource: utm.utmSource } : {}),
+            ...(utm.utmMedium ? { utmMedium: utm.utmMedium } : {}),
+            ...(utm.utmCampaign ? { utmCampaign: utm.utmCampaign } : {}),
+            ...(utm.utmContent ? { utmContent: utm.utmContent } : {}),
+          }),
+          keepalive: true,
+        }).catch(() => {})
+      }
     }
 
-    if (!trackedRef.current) {
-      trackedRef.current = true
-      const utm = utmRef.current
-      fetch('/api/track', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          eventType: 'pageview',
-          lang,
-          path: `/${lang}/${slug}`,
-          referrer: document.referrer || undefined,
-          ...(utm.utmSource ? { utmSource: utm.utmSource } : {}),
-          ...(utm.utmMedium ? { utmMedium: utm.utmMedium } : {}),
-          ...(utm.utmCampaign ? { utmCampaign: utm.utmCampaign } : {}),
-          ...(utm.utmContent ? { utmContent: utm.utmContent } : {}),
-        }),
-        keepalive: true,
-      }).catch(() => {})
-    }
+    syncAndTrack()
+    window.addEventListener(CONSENT_CHANGE_EVENT, syncAndTrack)
+    return () => window.removeEventListener(CONSENT_CHANGE_EVENT, syncAndTrack)
   }, [lang, slug])
 
   const trackBookingClick = (placement: string) => {
-    if (typeof window === 'undefined') return
+    if (typeof window === 'undefined' || !hasAnalyticsConsent()) return
     const utm = utmRef.current
     fetch('/api/track', {
       method: 'POST',
@@ -564,27 +577,8 @@ export function AkemisVerticalPage({
         </section>
       </main>
 
-      <footer>
-        <div className="container footer-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <Image
-              src="/images/logo.png"
-              alt="Akemis"
-              width={115}
-              height={28}
-              style={{ height: 28, width: 'auto' }}
-            />
-            <span>{base.footerCopy}</span>
-          </div>
-          <div className="footer-links">
-            <Link href={`/${lang}`}>{chrome.backHome}</Link>
-            <a href="/llms.txt">llms.txt</a>
-            <Link href="/creators/privacy">Privacy</Link>
-            <Link href="/creators/terms">Terms</Link>
-            <a href="mailto:contact@akemis.com">contact@akemis.com</a>
-          </div>
-        </div>
-      </footer>
+      <AkemisFooter lang={lang} />
+      <AkemisPrivacyBanner lang={lang} />
     </>
   )
 }
