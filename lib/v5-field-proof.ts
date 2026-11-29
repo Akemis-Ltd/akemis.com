@@ -341,19 +341,19 @@ const EN_COPY: FieldProofCopy = {
     },
   ],
 
-  methodKicker: 'HOW WE ACTUALLY DELIVER · FIELD METHODOLOGY',
-  methodH2: 'Why 26-document consulting waterfalls and DIY vibe-coding both fail',
+  methodKicker: 'HOW WE ACTUALLY DELIVER · RIGHT-SIZED FIELD METHODOLOGY',
+  methodH2: 'Enterprise engineering rigor — right-sized for fast operational delivery',
   methodP:
-    'Having worked inside enterprise delivery programs, we saw the same trap repeatedly: nobody reads 40-page AS-IS/TO-BE Word specifications — they exist to justify agency hours, while AI only makes specs even longer. Meanwhile, raw DIY vibe-coding breaks the day real roles, migrations, and exceptions arrive.',
+    'Heavy multi-phase enterprise programs are built for multi-year regulated rollouts, not for a 30–150 person team replacing a rigid SaaS tool in weeks. At the other extreme, raw DIY AI coding breaks down when real roles, migrations, and exceptions arrive. We bridge both with compact, readable decision cards and fast working sandboxes.',
   compareCards: [
     {
-      badge: 'Legacy Consultancy',
-      title: '26-Deliverable Waterfall Theater',
+      badge: 'Heavy Enterprise Programs',
+      title: 'Designed for Multi-Year Regulated Rollouts',
       tone: 'muted',
       points: [
-        'Months spent writing 35-page AS-IS & TO-BE Word documents that business users skim and rubber-stamp.',
-        'Real workflow exceptions stay hidden until late UAT — when changes are slow and billed as change orders.',
-        'Huge governance overhead justified by slow manual coding that no longer reflects today’s engineering speed.',
+        'Extensive phase-gate documentation suites make sense for massive multi-department ERP programs with strict regulatory sign-offs.',
+        'For focused SaaS replacements or mid-market teams, that level of overhead slows feedback loops before users ever touch a screen.',
+        'Long linear cycles were built for an era when coding took months — before rapid prototyping was practical.',
       ],
     },
     {
@@ -362,8 +362,8 @@ const EN_COPY: FieldProofCopy = {
       tone: 'warn',
       points: [
         'Fast first screen, then collapses under multi-role permissions, audit trails, tax/fiscal locks, and real edge cases.',
-        'AI-generated sprawling specs and unreviewed edits introduce silent regressions across features.',
-        'Leaves founders stuck maintaining fragile code instead of running their company.',
+        'Overly verbose AI-generated specs and unreviewed edits bury key business rules and introduce silent regressions.',
+        'Leaves founders stuck debugging fragile code instead of running their company.',
       ],
     },
     {
@@ -371,8 +371,8 @@ const EN_COPY: FieldProofCopy = {
       title: 'Champion-Led, App-First Engineering',
       tone: 'accent',
       points: [
-        'Watch 1 engaged operational champion run 3 real cases on screen — no 80-row questionnaires.',
-        'Align on a strict 1-Page Feature Decision Card (business rules, exclusions, 3 click-through checks).',
+        'Observe 1 engaged operational champion run 3 real cases on screen — capturing real exceptions directly.',
+        'Align on a crisp 1-Page Feature Decision Card (exact business rules, exclusions, 3 click-through checks — zero AI filler).',
         'Ship to a live sandbox in 48–72h with automated tests, additive migrations, and native MCP.',
       ],
     },
@@ -380,7 +380,7 @@ const EN_COPY: FieldProofCopy = {
   decisionCard: {
     badge: 'Sample Artifact · Strictly 1 Page',
     title: 'Feature Decision Card #04 — Credit Note & Bank Match Lock',
-    meta: 'Read time: 90 seconds · Replaces a 18-page functional specification',
+    meta: 'Read time: 90 seconds · Concise, verifiable, zero AI filler',
     triggerLabel: '1. User Trigger & Goal',
     triggerText:
       'When finance issues a partial refund or credit note against a paid EUR invoice, the ledger must reduce net receivable automatically without altering the locked fiscal invoice PDF.',
@@ -674,18 +674,18 @@ const FR_COPY: FieldProofCopy = {
   ],
 
   methodKicker: 'NOTRE MÉTHODE TERRAIN · COMMENT NOUS LIVRONS VRAIMENT',
-  methodH2: 'Pourquoi le conseil en 26 livrables et le « vibe-coding » échouent tous les deux',
+  methodH2: 'La rigueur des projets grands comptes, dimensionnée pour livrer vite',
   methodP:
-    'Ayant mené des programmes applicatifs en grand compte comme en PME, nous constatons partout la même faille : personne ne lit les spécifications Word AS-IS / TO-BE de 40 pages (elles servent surtout à justifier des jours facturés, et l’IA les rallonge encore). À l’inverse, bricoler un prototype IA sans cadre casse dès les vrais rôles et cas limites.',
+    'Les cycles lourds de grands programmes sont conçus pour des transformations réglementées sur plusieurs années — pas pour une équipe de 30 à 150 personnes qui veut remplacer un SaaS rigide en quelques semaines. À l’autre extrême, bricoler un prototype IA sans cadre casse dès les vrais rôles et cas limites. Nous réunissons le meilleur des deux.',
   compareCards: [
     {
-      badge: 'Conseil traditionnel',
-      title: 'Théâtre documentaire en 26 livrables',
+      badge: 'Programmes lourds',
+      title: 'Conçus pour les grands déploiements pluriannuels',
       tone: 'muted',
       points: [
-        'Des mois passés à rédiger des specs AS-IS / TO-BE que les équipes métier signent sans les lire en détail.',
-        'Les vrais cas limites n’apparaissent qu’en UAT tardive — quand chaque correction coûte un avenant.',
-        'Une lourdeur héritée d’une époque où coder prenait 6 mois, totalement inadaptée à la vitesse actuelle.',
+        'Les dossiers documentaires exhaustifs ont du sens pour les très grands programmes ERP réglementés multi-filiales.',
+        'Pour un remplacement SaaS ciblé ou une PME agile, cette lourdeur ralentit la boucle de retour avant même de tester un écran.',
+        'Un rythme hérité d’une époque où coder prenait des mois, avant les prototypes rapides.',
       ],
     },
     {
@@ -694,7 +694,7 @@ const FR_COPY: FieldProofCopy = {
       tone: 'warn',
       points: [
         'Premier écran rapide, puis blocage sur les droits multi-rôles, migrations, règles fiscales et piste d’audit.',
-        'Spécifications IA bavardes et modifications non testées qui créent des régressions silencieuses.',
+        'Spécifications IA trop bavardes et modifications non testées qui noient les vraies règles métier.',
         'Le dirigeant se retrouve à déboguer du code au lieu de développer son activité.',
       ],
     },
@@ -703,8 +703,8 @@ const FR_COPY: FieldProofCopy = {
       title: 'Centrée utilisateur engagé & app vivante',
       tone: 'accent',
       points: [
-        'On observe 1 utilisateur clé traiter 3 vrais dossiers à l’écran — fini les questionnaires de 80 lignes.',
-        'On valide une Fiche Décision d’1 page stricte (règles exactes, hors-périmètre, 3 tests clics).',
+        'On observe 1 utilisateur clé traiter 3 vrais dossiers à l’écran pour capter les vraies exceptions métier.',
+        'On valide une Fiche Décision d’1 page claire (règles exactes, hors-périmètre, 3 tests clics — zéro remplissage IA).',
         'On livre un sandbox vivant sous 48–72 h avec tests automatisés, migrations additives et MCP natif.',
       ],
     },
@@ -712,7 +712,7 @@ const FR_COPY: FieldProofCopy = {
   decisionCard: {
     badge: 'Exemple réel · Format strict 1 page',
     title: 'Fiche Décision #04 — Verrouillage Avoirs & Rapprochement',
-    meta: 'Temps de lecture : 90 secondes · Remplace une spec fonctionnelle de 18 pages',
+    meta: 'Temps de lecture : 90 secondes · Concis, vérifiable, zéro remplissage IA',
     triggerLabel: '1. Déclencheur & objectif',
     triggerText:
       'Quand la finance émet un avoir partiel sur une facture EUR déjà encaissée, le solde net doit s’ajuster automatiquement sans jamais modifier le PDF fiscal d’origine.',
@@ -788,9 +788,9 @@ const ES_COPY: FieldProofCopy = {
   sovereigntyKicker: 'CONFIANZA Y PRIVACIDAD DE DATOS',
   sovereigntyH3: '¿Preocupado por exponer datos a LLMs? Elija su nivel de soberanía.',
   methodKicker: 'METODOLOGÍA DE CAMPO · CÓMO ENTREGAMOS REALMENTE',
-  methodH2: 'Por qué fallan tanto la consultoría de 26 documentos como el vibe-coding sin control',
+  methodH2: 'Rigor de ingeniería corporativa, adaptado a la velocidad de entregas reales',
   methodP:
-    'En grandes proyectos casi nadie lee especificaciones Word AS-IS/TO-BE de 40 páginas — sirven para justificar horas, y la IA solo las hace más largas. En el extremo opuesto, prototipar sin estructura falla en cuanto llegan roles reales, auditoría y excepciones.',
+    'Los programas corporativos pesados están pensados para despliegues regulados de varios años, no para un equipo de 30–150 personas que necesita sustituir un SaaS rígido en semanas. En el extremo opuesto, prototipar con IA sin estructura falla en cuanto llegan roles reales, auditoría y excepciones.',
   fieldNotesTitle: 'Cuatro lecciones reales de nuestro equipo de entrega',
 }
 
@@ -829,9 +829,9 @@ const DE_COPY: FieldProofCopy = {
   sovereigntyKicker: 'DATENVERTRAUEN & LLM-DATENSCHUTZ',
   sovereigntyH3: 'Bedenken bei Unternehmensdaten in LLMs? Wählen Sie Ihre Souveränitätsstufe.',
   methodKicker: 'UNSERE PRAXISMETHODE · WIE WIR WIRKLICH LIEFERN',
-  methodH2: 'Warum sowohl 26-Dokumente-Wasserfall als auch reines Vibe-Coding scheitern',
+  methodH2: 'Enterprise-Ingenieursdisziplin — passend dimensioniert für schnelle Umsetzung',
   methodP:
-    'Kaum ein Fachbereich liest 40-seitige AS-IS/TO-BE-Word-Spezifikationen — sie rechtfertigen Beratungsstunden, und KI bläht sie weiter auf. Umgekehrt bricht unstrukturiertes Vibe-Coding bei Rollenrechten, Migrationen und Sonderfällen zusammen.',
+    'Umfangreiche Mehrphasen-Programme sind für mehrjährige regulierte Großprojekte gemacht, nicht für Teams mit 30–150 Mitarbeitenden, die in wenigen Wochen ein starres SaaS ablösen wollen. Umgekehrt bricht unstrukturiertes Vibe-Coding bei Rollenrechten, Migrationen und Sonderfällen zusammen.',
   fieldNotesTitle: 'Vier ehrliche Erkenntnisse aus unserer Projektpraxis',
 }
 
@@ -869,10 +869,10 @@ const ZH_HANS_COPY: FieldProofCopy = {
     '每一次对话指令都经过与 Web 界面完全一致的 OAuth 身份、RBAC 权限、确定性计算与审计日志。',
   sovereigntyKicker: '数据主权与大模型隐私架构',
   sovereigntyH3: '担心企业数据暴露给大模型？三种主权级别任您选择。',
-  methodKicker: '真实交付方法论 · 告别纸面工程',
-  methodH2: '为什么 26 份文档的传统咨询与无约束 Vibe-Coding 都会失效',
+  methodKicker: '真实交付方法论 · 恰如其分的工程节奏',
+  methodH2: '兼具大型项目工程严谨度与敏捷落地的交付闭环',
   methodP:
-    '大项目里几乎没人真正通读 40 页的 AS-IS/TO-BE Word 规格书（AI 只会让文档更冗长）；而缺乏架构约束的随手编码一遇到多角色权限、数据迁移与异常流程就会崩塌。',
+    '重型多阶段流程适合跨年度的强监管大型项目，但对于希望在数周内替换僵化 SaaS 的 30–150 人团队则显得过重；而缺乏架构约束的随手编码一遇到多角色权限、数据迁移与异常流程就会崩塌。我们用清晰可读的 1 页决策卡与快速沙盒兼得两者优势。',
   fieldNotesTitle: '来自交付一线的四条坦诚经验',
 }
 
@@ -910,10 +910,10 @@ const ZH_HANT_COPY: FieldProofCopy = {
     '每次對話指令均通過與 Web 介面完全相同的 OAuth 身份、RBAC 權限、確定性計算與稽核日誌。',
   sovereigntyKicker: '資料主權與模型隱私架構',
   sovereigntyH3: '擔心企業資料暴露給大模型？三種資料主權層級任您選擇。',
-  methodKicker: '真實交付方法論 · 告別紙面工程',
-  methodH2: '為何 26 份文件的傳統顧問與無架構 Vibe-Coding 都會失靈',
+  methodKicker: '真實交付方法論 · 恰如其分的工程節奏',
+  methodH2: '兼具大型專案工程嚴謹度與敏捷落地的交付閉環',
   methodP:
-    '實務上幾乎沒人真正細讀 40 頁的 AS-IS/TO-BE Word 規格書（AI 只會讓文件更冗長）；而缺乏邊界約束的即興開發一旦遇到多角色權限、資料遷移與例外規則就會崩潰。',
+    '重型多階段流程適合跨年度的強監管大型專案，但對希望於數週內替代僵化 SaaS 的 30–150 人團隊則過於沉重；而缺乏邊界約束的即興開發一旦遇到多角色權限、資料遷移與例外規則就會崩潰。我們以精煉的 1 頁決策卡與快速沙盒兼顧效率與品質。',
   fieldNotesTitle: '來自交付一線的四條坦誠心得',
 }
 
