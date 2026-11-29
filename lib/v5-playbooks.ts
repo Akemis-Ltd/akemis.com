@@ -1,4 +1,10 @@
 import type { V4Locale } from './v4-i18n'
+import {
+  DE_PLAYBOOKS_BUNDLE,
+  ES_PLAYBOOKS_BUNDLE,
+  ZH_HANS_PLAYBOOKS_BUNDLE,
+  ZH_HANT_PLAYBOOKS_BUNDLE,
+} from './v5-playbooks-intl'
 
 export const PLAYBOOK_SLUGS = [
   'ai-operable-apps-mcp',
@@ -1017,93 +1023,13 @@ const FR_BUNDLE: PlaybooksBundle = {
   }),
 }
 
-const ES_BUNDLE: PlaybooksBundle = {
-  ...EN_BUNDLE,
-  navMcp: 'Operable IA (MCP)',
-  navPlaybooks: 'Playbooks',
-  patternsKicker: 'PROBADO EN CAMPO · ARQUITECTURAS ANONIMIZADAS',
-  patternsH2: 'Plataformas internas reales — sin impuesto por usuario',
-  patternsCta: 'Ver todos los Playbooks →',
-  mcpKicker: 'LA VENTAJA POST-SAAS · MCP NATIVO',
-  mcpH2: 'No solo sustituya SaaS — haga su app operable desde su chat IA',
-  featuredKicker: 'PLAYBOOKS DE CAMPO · GUÍAS Y CASOS',
-  featuredH2: 'Guías prácticas para dirección general, finanzas y operaciones',
-  featuredAllBtn: 'Abrir biblioteca completa de Playbooks →',
-  readPlaybookLabel: 'Leer playbook →',
-  hubKicker: 'PLAYBOOKS AKEMIS · BIBLIOTECA PERMANENTE',
-  hubTitle: 'Playbooks de Campo y Patrones de Arquitectura',
-  backHome: '← Volver a Akemis',
-  backHub: '← Todos los Playbooks',
-  printBtn: 'Imprimir / PDF',
-}
-
-const DE_BUNDLE: PlaybooksBundle = {
-  ...EN_BUNDLE,
-  navMcp: 'KI-Steuerbar (MCP)',
-  navPlaybooks: 'Praxis-Playbooks',
-  patternsKicker: 'IN DER PRAXIS BEWÄHRT · ANONYMISIERTE ARCHITEKTUREN',
-  patternsH2: 'Echte interne Plattformen — ohne Pro-Platz-Steuer',
-  patternsCta: 'Alle Praxis-Playbooks ansehen →',
-  mcpKicker: 'DER POST-SAAS-VORTEIL · NATIVES MCP',
-  mcpH2: 'Nicht nur SaaS ersetzen — Ihre App per KI-Chat steuerbar machen',
-  featuredKicker: 'PRAXIS-PLAYBOOKS · LEITFÄDEN & MUSTER',
-  featuredH2: 'Kompakte Leitfäden für Geschäftsführung, CFOs und Operations',
-  featuredAllBtn: 'Alle Praxis-Playbooks öffnen →',
-  readPlaybookLabel: 'Playbook lesen →',
-  hubKicker: 'AKEMIS PRAXIS-PLAYBOOKS · BIBLIOTHEK',
-  hubTitle: 'Praxis-Playbooks & Architektur-Muster',
-  backHome: '← Zurück zu Akemis',
-  backHub: '← Alle Playbooks',
-  printBtn: 'Drucken / PDF',
-}
-
-const ZH_HANS_BUNDLE: PlaybooksBundle = {
-  ...EN_BUNDLE,
-  navMcp: 'AI 原生操控 (MCP)',
-  navPlaybooks: '实战指南',
-  patternsKicker: '一线实战沉淀 · 匿名架构范式',
-  patternsH2: '真实落地的企业内部平台 — 告别按席位付费',
-  patternsCta: '浏览全部实战指南 →',
-  mcpKicker: '后 SaaS 时代优势 · 原生 MCP',
-  mcpH2: '不只是替代 SaaS — 让业务系统原生支持 AI 操控',
-  featuredKicker: '实战指南 · 深度简报与架构范式',
-  featuredH2: '写给创始人、财务与运营负责人的精炼参考',
-  featuredAllBtn: '打开完整实战指南库 →',
-  readPlaybookLabel: '阅读指南 →',
-  hubKicker: 'AKEMIS 实战指南 · 常青文库',
-  hubTitle: '实战指南与架构范式库',
-  backHome: '← 返回 Akemis',
-  backHub: '← 全部实战指南',
-  printBtn: '打印 / 保存 PDF',
-}
-
-const ZH_HANT_BUNDLE: PlaybooksBundle = {
-  ...EN_BUNDLE,
-  navMcp: 'AI 原生操控 (MCP)',
-  navPlaybooks: '實戰指南',
-  patternsKicker: '一線實戰沉澱 · 匿名架構範式',
-  patternsH2: '真實落地的企業內部平台 — 告別按席位付費',
-  patternsCta: '瀏覽全部實戰指南 →',
-  mcpKicker: '後 SaaS 時代優勢 · 原生 MCP',
-  mcpH2: '不只是替代 SaaS — 讓業務系統原生支援 AI 操控',
-  featuredKicker: '實戰指南 · 深度簡報與架構範式',
-  featuredH2: '寫給創辦人、財務與營運負責人的精煉參考',
-  featuredAllBtn: '開啟完整實戰指南庫 →',
-  readPlaybookLabel: '閱讀指南 →',
-  hubKicker: 'AKEMIS 實戰指南 · 常青文庫',
-  hubTitle: '實戰指南與架構範式庫',
-  backHome: '← 返回 Akemis',
-  backHub: '← 全部實戰指南',
-  printBtn: '列印 / 儲存 PDF',
-}
-
 export const PLAYBOOKS_BUNDLE: Record<V4Locale, PlaybooksBundle> = {
   en: EN_BUNDLE,
   fr: FR_BUNDLE,
-  es: ES_BUNDLE,
-  de: DE_BUNDLE,
-  'zh-Hans': ZH_HANS_BUNDLE,
-  'zh-Hant': ZH_HANT_BUNDLE,
+  es: ES_PLAYBOOKS_BUNDLE,
+  de: DE_PLAYBOOKS_BUNDLE,
+  'zh-Hans': ZH_HANS_PLAYBOOKS_BUNDLE,
+  'zh-Hant': ZH_HANT_PLAYBOOKS_BUNDLE,
 }
 
 export function getPlaybookEntry(lang: V4Locale, slug: PlaybookSlug): PlaybookEntry {

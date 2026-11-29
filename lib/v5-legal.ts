@@ -1,4 +1,10 @@
 import type { V4Locale } from './v4-i18n'
+import {
+  DE_LEGAL_DOCS,
+  ES_LEGAL_DOCS,
+  ZH_HANS_LEGAL_DOCS,
+  ZH_HANT_LEGAL_DOCS,
+} from './v5-legal-intl'
 
 export const LEGAL_SLUGS = ['privacy', 'cookies', 'security', 'terms', 'legal'] as const
 export type LegalSlug = (typeof LEGAL_SLUGS)[number]
@@ -86,11 +92,11 @@ export const LEGAL_CHROME: Record<V4Locale, LegalChrome> = {
       { slug: 'legal', label: 'Aviso legal' },
     ],
     consentBoxTitle: 'Su preferencia actual de privacidad',
-    consentStatusAccepted: 'Analítica propia: Activada',
-    consentStatusDeclined: 'Analítica propia: Rechazada (solo estrictamente necesario)',
-    consentStatusUnset: 'Sin preferencia guardada (analítica en pausa por defecto)',
-    consentAcceptBtn: 'Activar analítica propia',
-    consentDeclineBtn: 'Solo estrictamente necesario',
+    consentStatusAccepted: 'Páginas vistas anónimas sin cookies + métricas opcionales (UTM/interacciones): Activadas',
+    consentStatusDeclined: 'Oposición total activada (solo idioma y preferencia estrictamente necesarios)',
+    consentStatusUnset: 'Páginas vistas anónimas sin cookies activas (alineado CNIL) · Métricas opcionales en pausa',
+    consentAcceptBtn: 'Aceptar métricas opcionales',
+    consentDeclineBtn: 'Rechazar toda medición',
     contactPrompt: '¿Consulta de privacidad o seguridad? Escriba a',
   },
   de: {
@@ -103,11 +109,11 @@ export const LEGAL_CHROME: Record<V4Locale, LegalChrome> = {
       { slug: 'legal', label: 'Impressum' },
     ],
     consentBoxTitle: 'Ihre aktuelle Datenschutzeinstellung',
-    consentStatusAccepted: 'First-Party-Analyse: Aktiviert',
-    consentStatusDeclined: 'First-Party-Analyse: Abgelehnt (nur technisch notwendig)',
-    consentStatusUnset: 'Noch keine Auswahl gespeichert (Analyse standardmäßig pausiert)',
-    consentAcceptBtn: 'First-Party-Analyse aktivieren',
-    consentDeclineBtn: 'Nur technisch notwendig',
+    consentStatusAccepted: 'Anonyme, cookie-freie Seitenaufrufe + optionale Kampagnen-/Interaktionsmetriken: Aktiviert',
+    consentStatusDeclined: 'Vollständiger Widerspruch aktiv (nur technisch notwendiger Sprach- & Einwilligungsspeicher)',
+    consentStatusUnset: 'Anonyme, cookie-freie Seitenaufrufe aktiv (CNIL-konform) · Optionale Metriken pausiert',
+    consentAcceptBtn: 'Optionale Metriken akzeptieren',
+    consentDeclineBtn: 'Alle Messungen ablehnen',
     contactPrompt: 'Fragen zu Datenschutz oder Sicherheit? Schreiben Sie an',
   },
   'zh-Hans': {
@@ -120,11 +126,11 @@ export const LEGAL_CHROME: Record<V4Locale, LegalChrome> = {
       { slug: 'legal', label: '法律声明' },
     ],
     consentBoxTitle: '您当前的浏览器隐私偏好',
-    consentStatusAccepted: '第一方访问统计：已开启',
-    consentStatusDeclined: '第一方访问统计：已拒绝（仅必要存储）',
-    consentStatusUnset: '尚未保存偏好（默认暂停统计）',
-    consentAcceptBtn: '开启第一方统计',
-    consentDeclineBtn: '仅使用必要存储',
+    consentStatusAccepted: '匿名无 Cookie 访问计数 + 可选来源/交互统计：已开启',
+    consentStatusDeclined: '已全部拒绝（仅保留语言与偏好必要存储）',
+    consentStatusUnset: '匿名无 Cookie 访问计数已启用（参考 CNIL）· 可选统计默认暂停',
+    consentAcceptBtn: '开启可选统计',
+    consentDeclineBtn: '全部拒绝',
     contactPrompt: '隐私或安全咨询请联系：',
   },
   'zh-Hant': {
@@ -137,11 +143,11 @@ export const LEGAL_CHROME: Record<V4Locale, LegalChrome> = {
       { slug: 'legal', label: '法律聲明' },
     ],
     consentBoxTitle: '您目前的瀏覽器隱私偏好',
-    consentStatusAccepted: '第一方存取統計：已開啟',
-    consentStatusDeclined: '第一方存取統計：已拒絕（僅必要儲存）',
-    consentStatusUnset: '尚未儲存偏好（預設暫停統計）',
-    consentAcceptBtn: '開啟第一方統計',
-    consentDeclineBtn: '僅使用必要儲存',
+    consentStatusAccepted: '匿名無 Cookie 存取計數 + 可選來源／互動統計：已開啟',
+    consentStatusDeclined: '已全部拒絕（僅保留語言與偏好必要儲存）',
+    consentStatusUnset: '匿名無 Cookie 存取計數已啟用（參考 CNIL）· 可選統計預設暫停',
+    consentAcceptBtn: '開啟可選統計',
+    consentDeclineBtn: '全部拒絕',
     contactPrompt: '隱私或安全諮詢請聯繫：',
   },
 }
@@ -747,6 +753,18 @@ const FR_DOCS: Record<LegalSlug, LegalDoc> = {
 }
 
 export function getLegalDoc(lang: V4Locale, slug: LegalSlug): LegalDoc {
-  if (lang === 'fr') return FR_DOCS[slug]
-  return EN_DOCS[slug]
+  switch (lang) {
+    case 'fr':
+      return FR_DOCS[slug]
+    case 'es':
+      return ES_LEGAL_DOCS[slug]
+    case 'de':
+      return DE_LEGAL_DOCS[slug]
+    case 'zh-Hans':
+      return ZH_HANS_LEGAL_DOCS[slug]
+    case 'zh-Hant':
+      return ZH_HANT_LEGAL_DOCS[slug]
+    default:
+      return EN_DOCS[slug]
+  }
 }

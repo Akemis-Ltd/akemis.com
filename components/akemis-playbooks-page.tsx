@@ -11,6 +11,7 @@ import {
   type PlaybookKind,
   type PlaybookSlug,
 } from '@/lib/v5-playbooks'
+import { LEGAL_CHROME } from '@/lib/v5-legal'
 import { canTrackCookielessPageview } from '@/lib/consent'
 import { AkemisFooter } from './akemis-footer'
 import { AkemisPrivacyBanner } from './akemis-privacy-banner'
@@ -111,7 +112,9 @@ export function AkemisPlaybooksPage({
           <nav className="nav" aria-label="Playbooks navigation">
             <Link href={`/${lang}`}>{bundle.backHome}</Link>
             <Link href={`/${lang}/playbooks`}>{bundle.navPlaybooks}</Link>
-            <Link href={`/${lang}/security`}>Security</Link>
+            <Link href={`/${lang}/security`}>
+              {LEGAL_CHROME[lang].navLinks.find((n) => n.slug === 'security')?.label ?? 'Security'}
+            </Link>
             <Link href={`/${lang}#roi`}>{base.navRoi}</Link>
           </nav>
 
