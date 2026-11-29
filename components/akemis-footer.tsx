@@ -106,7 +106,6 @@ export function AkemisFooter({ lang }: { lang: V4Locale }) {
           >
             {labels.cookieSettings}
           </button>
-          <a href="/llms.txt">llms.txt</a>
           <a href="mailto:contact@akemis.com">contact@akemis.com</a>
         </div>
       </div>
