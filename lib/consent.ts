@@ -19,6 +19,16 @@ export function hasAnalyticsConsent(): boolean {
   return readConsent() === 'accepted'
 }
 
+/**
+ * CNIL-aligned cookieless audience measurement:
+ * Anonymous pageview counters (path + language + coarse referrer only,
+ * zero cookies, zero sessionStorage UTM, zero personal identifiers) are
+ * allowed under Legitimate Interest unless the visitor opts out ('declined').
+ */
+export function canTrackCookielessPageview(): boolean {
+  return readConsent() !== 'declined'
+}
+
 export function saveConsent(state: ConsentState): void {
   if (typeof window === 'undefined') return
   try {

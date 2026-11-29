@@ -11,7 +11,7 @@ import {
   type PlaybookKind,
   type PlaybookSlug,
 } from '@/lib/v5-playbooks'
-import { hasAnalyticsConsent } from '@/lib/consent'
+import { canTrackCookielessPageview } from '@/lib/consent'
 import { AkemisFooter } from './akemis-footer'
 import { AkemisPrivacyBanner } from './akemis-privacy-banner'
 
@@ -48,7 +48,7 @@ export function AkemisPlaybooksPage({
   })
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !hasAnalyticsConsent()) return
+    if (typeof window === 'undefined' || !canTrackCookielessPageview()) return
     fetch('/api/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

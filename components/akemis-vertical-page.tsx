@@ -11,7 +11,11 @@ import {
   VERTICAL_SLUGS,
   type VerticalSlug,
 } from '@/lib/v4-verticals'
-import { CONSENT_CHANGE_EVENT, hasAnalyticsConsent } from '@/lib/consent'
+import {
+  canTrackCookielessPageview,
+  CONSENT_CHANGE_EVENT,
+  hasAnalyticsConsent,
+} from '@/lib/consent'
 import { AkemisFooter } from './akemis-footer'
 import { AkemisPrivacyBanner } from './akemis-privacy-banner'
 
@@ -66,30 +70,31 @@ export function AkemisVerticalPage({
   useEffect(() => {
     const syncAndTrack = () => {
       if (typeof window === 'undefined') return
-      if (!hasAnalyticsConsent()) {
-        utmRef.current = {}
-        return
-      }
-      try {
-        const params = new URLSearchParams(window.location.search)
-        const storedRaw = window.sessionStorage.getItem(UTM_STORAGE_KEY)
-        const stored: UtmAttribution = storedRaw ? JSON.parse(storedRaw) : {}
-        const merged: UtmAttribution = {
-          utmSource: params.get('utm_source')?.trim() || stored.utmSource,
-          utmMedium: params.get('utm_medium')?.trim() || stored.utmMedium,
-          utmCampaign: params.get('utm_campaign')?.trim() || stored.utmCampaign,
-          utmContent: params.get('utm_content')?.trim() || stored.utmContent,
-          landingPath: stored.landingPath || window.location.pathname,
+      const fullConsent = hasAnalyticsConsent()
+      if (fullConsent) {
+        try {
+          const params = new URLSearchParams(window.location.search)
+          const storedRaw = window.sessionStorage.getItem(UTM_STORAGE_KEY)
+          const stored: UtmAttribution = storedRaw ? JSON.parse(storedRaw) : {}
+          const merged: UtmAttribution = {
+            utmSource: params.get('utm_source')?.trim() || stored.utmSource,
+            utmMedium: params.get('utm_medium')?.trim() || stored.utmMedium,
+            utmCampaign: params.get('utm_campaign')?.trim() || stored.utmCampaign,
+            utmContent: params.get('utm_content')?.trim() || stored.utmContent,
+            landingPath: stored.landingPath || window.location.pathname,
+          }
+          utmRef.current = merged
+          window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(merged))
+        } catch {
+          // ignore storage errors
         }
-        utmRef.current = merged
-        window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(merged))
-      } catch {
-        // ignore storage errors
+      } else {
+        utmRef.current = {}
       }
 
-      if (!trackedRef.current) {
+      if (!trackedRef.current && canTrackCookielessPageview()) {
         trackedRef.current = true
-        const utm = utmRef.current
+        const utm = fullConsent ? utmRef.current : {}
         fetch('/api/track', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

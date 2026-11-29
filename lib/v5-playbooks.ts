@@ -197,9 +197,9 @@ const EN_BUNDLE: PlaybooksBundle = {
       tab: 'Finance & Ledger',
       uiTitle: 'Multi-Currency Reconciliation & Invoicing',
       uiRows: [
-        { label: 'INV-2026-0148 · EUR', value: '€18,400', status: 'Matched · Bank A' },
-        { label: 'INV-2026-0151 · USD', value: '$12,950', status: 'Unmatched · 9d' },
-        { label: 'Contractor Batch · Nov', value: '€14,200', status: 'Pending CFO sign-off' },
+        { label: 'INV-2026-0148 · EUR', value: 'Matched · Bank A', status: 'Auto-reconciled' },
+        { label: 'INV-2026-0151 · USD', value: 'FX check · 9d', status: 'Unmatched' },
+        { label: 'Contractor Batch · Nov', value: '18 payouts', status: 'Pending CFO sign-off' },
       ],
       chatPrompt:
         '“Cross-check unpaid EUR & USD invoices against this week’s bank feeds, flag anything > 7 days overdue, and draft polite reminders without sending.”',
@@ -293,7 +293,7 @@ const EN_BUNDLE: PlaybooksBundle = {
     title: 'Should you keep your SaaS, wrap it, or replace it?',
     subtitle: 'Toggle the statements that apply to your team today:',
     questions: [
-      { id: 'seats', text: 'Per-seat licenses cost > €2,500/month or penalize adding occasional users', weight: 2 },
+      { id: 'seats', text: 'Per-seat license bills jump every time you add staff or occasional users', weight: 2 },
       { id: 'excel', text: 'Your team still exports to Excel every week to run real rules or pricing', weight: 2 },
       { id: 'champion', text: 'You have 1 engaged internal power user eager to shape a better workflow', weight: 2 },
       { id: 'erp', text: 'Your core accounting / fiscal ERP works fine and should NOT be touched', weight: 1 },
@@ -368,7 +368,7 @@ const EN_BUNDLE: PlaybooksBundle = {
         {
           heading: 'Why traditional SaaS "AI Copilots" disappoint',
           paragraphs: [
-            'Most legacy SaaS vendors bolt an extra $30/seat chatbot onto a single silo. It can summarize one ticket or one record, but it cannot cross-check an unpaid invoice against your bank statement, verify a vendor compliance record, and draft an approved follow-up.',
+            'Most legacy SaaS vendors bolt an extra per-seat chatbot onto a single silo. It can summarize one ticket or one record, but it cannot cross-check an unpaid invoice against your bank statement, verify a vendor compliance record, and draft an approved follow-up.',
           ],
         },
         {
@@ -459,7 +459,7 @@ const EN_BUNDLE: PlaybooksBundle = {
           heading: 'When NOT to build custom software',
           bullets: [
             'Commodity tools (email, payroll tax engines, standard accounting ledgers) where regulation or commodity pricing already makes SaaS unbeatable.',
-            'Teams under 15 users spending less than €1,000/month with minimal spreadsheet workarounds.',
+            'Small teams with modest license spend and minimal spreadsheet workarounds.',
             'Projects without a single engaged internal champion willing to spend 30 minutes per week testing real screens.',
           ],
         },
@@ -652,9 +652,9 @@ const FR_BUNDLE: PlaybooksBundle = {
       tab: 'Finance & Ledger',
       uiTitle: 'Rapprochement multi-devises & facturation',
       uiRows: [
-        { label: 'FAC-2026-0148 · EUR', value: '18 400 €', status: 'Rapprochée · Banque A' },
-        { label: 'FAC-2026-0151 · USD', value: '12 950 $', status: 'Non lettrée · 9j' },
-        { label: 'Lot prestataires · Nov', value: '14 200 €', status: 'Validation DAF' },
+        { label: 'FAC-2026-0148 · EUR', value: 'Rapprochée · Banque A', status: 'Lettrage auto' },
+        { label: 'FAC-2026-0151 · USD', value: 'Écart change · 9j', status: 'Non lettrée' },
+        { label: 'Lot prestataires · Nov', value: '18 paiements', status: 'Validation DAF' },
       ],
       chatPrompt:
         '« Croise nos factures EUR et USD impayées avec les flux bancaires de la semaine, signale les retards > 7 jours et prépare les relances en brouillon sans envoyer. »',
@@ -748,7 +748,7 @@ const FR_BUNDLE: PlaybooksBundle = {
     title: 'Garder votre SaaS, l’entourer ou le remplacer ?',
     subtitle: 'Cochez ce qui correspond à votre organisation aujourd’hui :',
     questions: [
-      { id: 'seats', text: 'Les licences par siège dépassent 2 500 €/mois ou freinent l’ajout d’utilisateurs occasionnels', weight: 2 },
+      { id: 'seats', text: 'La facture par siège grimpe dès que vous ajoutez des collaborateurs ou utilisateurs occasionnels', weight: 2 },
       { id: 'excel', text: 'Vos équipes exportent encore vers Excel chaque semaine pour appliquer les vraies règles', weight: 2 },
       { id: 'champion', text: 'Vous avez 1 utilisateur interne moteur prêt à co-construire un meilleur outil', weight: 2 },
       { id: 'erp', text: 'Votre comptabilité / ERP fiscal fonctionne bien et ne doit PAS être remis en cause', weight: 1 },
@@ -908,7 +908,7 @@ const FR_BUNDLE: PlaybooksBundle = {
             heading: 'Quand ne PAS faire de sur-mesure',
             bullets: [
               'Outils standardisés (messagerie, paie réglementaire, comptabilité générale) où le SaaS est imbattable.',
-              'Équipes de moins de 15 personnes dépensant moins de 1 000 €/mois sans contournement Excel pénible.',
+              'Petites équipes aux licences modestes sans contournement Excel pénible.',
               'Absence d’utilisateur interne disponible 30 min par semaine pour tester de vrais écrans.',
             ],
           },

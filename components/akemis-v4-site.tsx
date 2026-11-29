@@ -8,7 +8,11 @@ import Script from 'next/script'
 import { ROI_MAGNET_COPY, V4_DICT, type ProcessStepCopy, type V4Locale } from '@/lib/v4-i18n'
 import { VERTICAL_CHROME, type VerticalSlug } from '@/lib/v4-verticals'
 import { PLAYBOOKS_BUNDLE } from '@/lib/v5-playbooks'
-import { CONSENT_CHANGE_EVENT, hasAnalyticsConsent } from '@/lib/consent'
+import {
+  canTrackCookielessPageview,
+  CONSENT_CHANGE_EVENT,
+  hasAnalyticsConsent,
+} from '@/lib/consent'
 import { AkemisFieldProof } from './akemis-field-proof'
 import { AkemisFooter } from './akemis-footer'
 import { AkemisPrivacyBanner } from './akemis-privacy-banner'
@@ -149,8 +153,14 @@ export function AkemisV4Site({
 
   const sendTrack = useCallback(
     (eventType: string, detail?: string) => {
-      if (typeof window === 'undefined' || !hasAnalyticsConsent()) return
-      const utm = utmRef.current
+      if (typeof window === 'undefined') return
+      const fullConsent = hasAnalyticsConsent()
+      if (eventType === 'pageview') {
+        if (!canTrackCookielessPageview()) return
+      } else if (!fullConsent) {
+        return
+      }
+      const utm = fullConsent ? utmRef.current : {}
       fetch('/api/track', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -159,7 +169,7 @@ export function AkemisV4Site({
           lang,
           path: window.location.pathname,
           referrer: document.referrer || undefined,
-          detail,
+          detail: fullConsent ? detail : undefined,
           ...(utm.utmSource ? { utmSource: utm.utmSource } : {}),
           ...(utm.utmMedium ? { utmMedium: utm.utmMedium } : {}),
           ...(utm.utmCampaign ? { utmCampaign: utm.utmCampaign } : {}),
@@ -220,12 +230,13 @@ export function AkemisV4Site({
         } catch {
           // ignore storage errors
         }
-        if (!trackedRef.current.pageview) {
-          trackedRef.current.pageview = true
-          sendTrack('pageview')
-        }
       } else {
         utmRef.current = {}
+      }
+
+      if (!trackedRef.current.pageview && canTrackCookielessPageview()) {
+        trackedRef.current.pageview = true
+        sendTrack('pageview')
       }
     }
 

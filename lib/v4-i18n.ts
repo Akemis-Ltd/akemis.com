@@ -231,7 +231,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['Supplier Catalog · 140 pages', 'Indexed', 'blue'],
-          ['Quote #418 · €18,450', '34% margin ✓', 'mint'],
+          ['Quote #418 · 42 line items', 'Margin verified ✓', 'mint'],
           ['Line-by-line source links', '1 click', 'blue'],
         ],
         h: 'Agentic Industrial Quoting',
@@ -249,7 +249,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['38 vendor invoices received', 'Extracted', 'blue'],
-          ['1 variance (+€420) flagged', 'Review', 'amber'],
+          ['1 line variance flagged', 'Review', 'amber'],
           ['ERP / Akemis Ledger export', 'Ready ✓', 'mint'],
         ],
         h: 'Document & Finance Workflows',
@@ -466,7 +466,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['Catalogue PDF · 140 pages', 'Indexé', 'blue'],
-          ['Devis #418 · 18 450 €', 'Marge 34 % ✓', 'mint'],
+          ['Devis #418 · 42 lignes', 'Marge vérifiée ✓', 'mint'],
           ['Sources vérifiables ligne à ligne', '1 clic', 'blue'],
         ],
         h: 'Chiffrage & devis industriel agentique',
@@ -484,7 +484,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['38 factures fournisseurs reçues', 'Extraites', 'blue'],
-          ['1 écart +420 € détecté', 'À valider', 'amber'],
+          ['1 écart de ligne détecté', 'À valider', 'amber'],
           ['Export ERP / Akemis Ledger', 'Prêt ✓', 'mint'],
         ],
         h: 'Workflows documentaires & finance',
@@ -700,7 +700,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['Catálogo PDF · 140 páginas', 'Indexado', 'blue'],
-          ['Oferta #418 · 18.450 €', 'Margen 34 % ✓', 'mint'],
+          ['Oferta #418 · 42 partidas', 'Margen verificado ✓', 'mint'],
           ['Fuentes verificables línea a línea', '1 clic', 'blue'],
         ],
         h: 'Presupuestos industriales con IA',
@@ -718,7 +718,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['38 facturas recibidas', 'Extraídas', 'blue'],
-          ['1 desvío (+420 €) detectado', 'Revisar', 'amber'],
+          ['1 desvío detectado', 'Revisar', 'amber'],
           ['Exportación ERP / Ledger', 'Listo ✓', 'mint'],
         ],
         h: 'Flujos documentales y finanzas',
@@ -933,7 +933,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['Lieferantenkatalog · 140 S.', 'Indexiert', 'blue'],
-          ['Angebot #418 · 18.450 €', '34 % Marge ✓', 'mint'],
+          ['Angebot #418 · 42 Positionen', 'Marge geprüft ✓', 'mint'],
           ['Quellen je Position verlinkt', '1 Klick', 'blue'],
         ],
         h: 'Agentische Angebotskalkulation',
@@ -951,7 +951,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['38 Eingangsrechnungen', 'Extrahiert', 'blue'],
-          ['1 Abweichung (+420 €)', 'Prüfen', 'amber'],
+          ['1 Positionsabweichung', 'Prüfen', 'amber'],
           ['ERP / Akemis Ledger Export', 'Bereit ✓', 'mint'],
         ],
         h: 'Dokumenten- & Finanz-Workflows',
@@ -1166,7 +1166,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['供应商目录 · 140 页 PDF', '已索引', 'blue'],
-          ['报价单 #418 · €18,450', '利润率 34% ✓', 'mint'],
+          ['报价单 #418 · 42 条明细', '毛利已校验 ✓', 'mint'],
           ['逐行可溯源至原始条款', '一键核查', 'blue'],
         ],
         h: '工业与贸易 AI 智能报价',
@@ -1184,7 +1184,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['收到 38 份供应商发票', '已提取', 'blue'],
-          ['发现 1 项价格偏差 (+€420)', '待复核', 'amber'],
+          ['发现 1 项行级偏差', '待复核', 'amber'],
           ['导出至 ERP / Akemis Ledger', '就绪 ✓', 'mint'],
         ],
         h: '文档与财务智能工作流',
@@ -1399,7 +1399,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['供應商型錄 · 140 頁 PDF', '已索引', 'blue'],
-          ['報價單 #418 · €18,450', '利潤率 34% ✓', 'mint'],
+          ['報價單 #418 · 42 項明細', '毛利已校驗 ✓', 'mint'],
           ['逐行可溯源至原始條款', '一鍵核查', 'blue'],
         ],
         h: '工業與貿易 AI 智慧報價',
@@ -1417,7 +1417,7 @@ export const V4_DICT: Record<V4Locale, V4Copy> = {
       {
         bars: [
           ['收到 38 份供應商發票', '已擷取', 'blue'],
-          ['發現 1 項價格偏差 (+€420)', '待複核', 'amber'],
+          ['發現 1 項行級偏差', '待複核', 'amber'],
           ['匯出至 ERP / Akemis Ledger', '就緒 ✓', 'mint'],
         ],
         h: '文件與財務智慧工作流',
