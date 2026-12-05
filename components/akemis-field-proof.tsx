@@ -13,6 +13,8 @@ export function AkemisFieldProof({ lang }: { lang: V4Locale }) {
     copy.scenarios.find((s) => s.id === activeMcpId) ?? copy.scenarios[0]
 
   const featuredEntries = copy.entries.slice(0, 4)
+  const isPlainBusinessMode = lang === 'en' || lang === 'fr'
+  const securityBtnLabel = lang === 'fr' ? 'Sécurité & Confidentialité →' : 'Security & Privacy →'
 
   return (
     <>
@@ -104,9 +106,15 @@ export function AkemisFieldProof({ lang }: { lang: V4Locale }) {
               <div className="fp-tools-box">
                 <small>{copy.toolsLabel}</small>
                 <div className="fp-tool-chips">
-                  {activeScenario.mcpTools.map((tool) => (
-                    <code key={tool}>{tool}</code>
-                  ))}
+                  {activeScenario.mcpTools.map((tool) =>
+                    isPlainBusinessMode ? (
+                      <span className="fp-step-chip" key={tool}>
+                        ✓ {tool}
+                      </span>
+                    ) : (
+                      <code key={tool}>{tool}</code>
+                    )
+                  )}
                 </div>
               </div>
               <p className="fp-chat-outcome">{activeScenario.chatOutcome}</p>
@@ -137,38 +145,61 @@ export function AkemisFieldProof({ lang }: { lang: V4Locale }) {
         </div>
       </section>
 
-      {/* 3. FEATURED UNDATED FIELD PLAYBOOKS TEASER STRIP */}
-      <section id="playbooks" className="section fp-featured-section">
-        <div className="container">
-          <div className="fp-featured-head">
-            <div>
-              <span className="kicker">{copy.featuredKicker}</span>
-              <h2>{copy.featuredH2}</h2>
+      {/* 3. TECHNICAL / IT BRIDGE (EN/FR) OR FEATURED PLAYBOOKS STRIP */}
+      {isPlainBusinessMode ? (
+        <section id="playbooks" className="section fp-tech-bridge-section">
+          <div className="container">
+            <div className="fp-tech-bar">
+              <div>
+                <span className="kicker" style={{ marginBottom: 6 }}>
+                  {copy.featuredKicker}
+                </span>
+                <h3>{copy.featuredH2}</h3>
+              </div>
+              <div className="fp-tech-actions">
+                <Link href={`/${lang}/playbooks`} className="btn btn-glass">
+                  {copy.featuredAllBtn}
+                </Link>
+                <Link href={`/${lang}/security`} className="btn btn-glass">
+                  {securityBtnLabel}
+                </Link>
+              </div>
             </div>
-            <Link href={`/${lang}/playbooks`} className="btn btn-glass">
-              {copy.featuredAllBtn}
-            </Link>
           </div>
-
-          <div className="fp-compact-grid">
-            {featuredEntries.map((item) => (
-              <Link
-                key={item.slug}
-                href={`/${lang}/playbooks/${item.slug}`}
-                className="fp-compact-card"
-              >
-                <div className="fp-card-top">
-                  <span className="fp-replaced">{item.kindLabel} · {item.tag}</span>
-                  <span className="fp-badge">{item.readTime}</span>
-                </div>
-                <h3>{item.title}</h3>
-                <p>{item.summary}</p>
-                <span className="fp-inline-link">{copy.readPlaybookLabel}</span>
+        </section>
+      ) : (
+        <section id="playbooks" className="section fp-featured-section">
+          <div className="container">
+            <div className="fp-featured-head">
+              <div>
+                <span className="kicker">{copy.featuredKicker}</span>
+                <h2>{copy.featuredH2}</h2>
+              </div>
+              <Link href={`/${lang}/playbooks`} className="btn btn-glass">
+                {copy.featuredAllBtn}
               </Link>
-            ))}
+            </div>
+
+            <div className="fp-compact-grid">
+              {featuredEntries.map((item) => (
+                <Link
+                  key={item.slug}
+                  href={`/${lang}/playbooks/${item.slug}`}
+                  className="fp-compact-card"
+                >
+                  <div className="fp-card-top">
+                    <span className="fp-replaced">{item.kindLabel} · {item.tag}</span>
+                    <span className="fp-badge">{item.readTime}</span>
+                  </div>
+                  <h3>{item.title}</h3>
+                  <p>{item.summary}</p>
+                  <span className="fp-inline-link">{copy.readPlaybookLabel}</span>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   )
 }
