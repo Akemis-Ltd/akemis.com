@@ -12,8 +12,6 @@ export function AkemisFieldProof({ lang }: { lang: V4Locale }) {
   const activeScenario =
     copy.scenarios.find((s) => s.id === activeMcpId) ?? copy.scenarios[0]
 
-  const featuredEntries = copy.entries.slice(0, 4)
-
   return (
     <>
       {/* 1. COMPACT PROVEN ARCHITECTURE PATTERNS (4 SCANNABLE CARDS — NO VENDOR TRADEMARKS) */}
@@ -105,7 +103,9 @@ export function AkemisFieldProof({ lang }: { lang: V4Locale }) {
                 <small>{copy.toolsLabel}</small>
                 <div className="fp-tool-chips">
                   {activeScenario.mcpTools.map((tool) => (
-                    <code key={tool}>{tool}</code>
+                    <span className="fp-step-chip" key={tool}>
+                      ✓ {tool}
+                    </span>
                   ))}
                 </div>
               </div>
@@ -137,35 +137,24 @@ export function AkemisFieldProof({ lang }: { lang: V4Locale }) {
         </div>
       </section>
 
-      {/* 3. FEATURED UNDATED FIELD PLAYBOOKS TEASER STRIP */}
-      <section id="playbooks" className="section fp-featured-section">
+      {/* 3. TECHNICAL / IT BRIDGE: links to playbooks and security */}
+      <section id="playbooks" className="section fp-tech-bridge-section">
         <div className="container">
-          <div className="fp-featured-head">
+          <div className="fp-tech-bar">
             <div>
-              <span className="kicker">{copy.featuredKicker}</span>
-              <h2>{copy.featuredH2}</h2>
+              <span className="kicker" style={{ marginBottom: 6 }}>
+                {copy.featuredKicker}
+              </span>
+              <h3>{copy.featuredH2}</h3>
             </div>
-            <Link href={`/${lang}/playbooks`} className="btn btn-glass">
-              {copy.featuredAllBtn}
-            </Link>
-          </div>
-
-          <div className="fp-compact-grid">
-            {featuredEntries.map((item) => (
-              <Link
-                key={item.slug}
-                href={`/${lang}/playbooks/${item.slug}`}
-                className="fp-compact-card"
-              >
-                <div className="fp-card-top">
-                  <span className="fp-replaced">{item.kindLabel} · {item.tag}</span>
-                  <span className="fp-badge">{item.readTime}</span>
-                </div>
-                <h3>{item.title}</h3>
-                <p>{item.summary}</p>
-                <span className="fp-inline-link">{copy.readPlaybookLabel}</span>
+            <div className="fp-tech-actions">
+              <Link href={`/${lang}/playbooks`} className="btn btn-glass">
+                {copy.featuredAllBtn}
               </Link>
-            ))}
+              <Link href={`/${lang}/security`} className="btn btn-glass">
+                {copy.securityLinkLabel}
+              </Link>
+            </div>
           </div>
         </div>
       </section>
