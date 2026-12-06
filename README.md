@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# akemis.com
 
-## Getting Started
+Source of the public Akemis website, served at <https://akemis.com>.
+Next.js (App Router) with React 19 and Tailwind CSS v4, deployed on Vercel.
 
-First, run the development server:
+## Where things live
+
+| What | Where |
+|---|---|
+| Home page and site shell | `app/(site)/[lang]/[[...slug]]/page.tsx`, `components/akemis-v4-site.tsx` |
+| Home page copy (all languages) | `lib/v4-i18n.ts` |
+| Vertical pages | `lib/v4-verticals.ts`, `components/akemis-vertical-page.tsx` |
+| Playbooks | `lib/v5-playbooks.ts`, `lib/v5-playbooks-intl.ts` |
+| Legal and security pages | `lib/v5-legal.ts`, `lib/v5-legal-intl.ts` |
+| Styles | `app/globals.css`, `app/v4-signature.css` |
+| Lead and contact endpoints | `app/api/leads`, `app/api/contact`, `app/api/conversations`, `app/api/track` |
+
+Languages: `en`, `fr`, `es`, `de`, `zh-Hans`, `zh-Hant` (see `V4_LOCALES` in `lib/v4-i18n.ts`).
+Website copy is edited in the TypeScript dictionaries above, not in the components.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev      # http://localhost:3000
+npm run lint
+npm run build
+node --test tests/contact.test.mjs   # contact handler tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Configuration
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Server-only variables are set in the Vercel project, never committed:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Mail: `SMTP_USER`, `SMTP_PASS`, optional `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`, `LEAD_ALERT_RECIPIENTS`
+  (see `docs/contact-email-setup.md`).
+- Akemis Ledger bridge: `AKEMIS_LEDGER_URL`, `AKEMIS_LEDGER_MCP_TOKEN`, `WEBSITE_INGEST_SECRET`.
 
-## Learn More
+## Deploying
 
-To learn more about Next.js, take a look at the following resources:
+Vercel builds every push. Pull requests get a preview deployment; merges to `main`
+deploy to production.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The repository is public: never commit credentials, client data or private notes.
