@@ -123,6 +123,7 @@ export interface PlaybooksBundle {
   featuredH2: string
   featuredAllBtn: string
   readPlaybookLabel: string
+  securityLinkLabel: string
 
   // Dedicated /playbooks hub & detail chrome
   hubKicker: string
@@ -271,6 +272,7 @@ const EN_BUNDLE: PlaybooksBundle = {
   featuredH2: 'Want to review our architecture, security, ISO 27001 & MCP details?',
   featuredAllBtn: 'Read Technical Playbooks →',
   readPlaybookLabel: 'See details →',
+  securityLinkLabel: 'Security & Privacy →',
 
   hubKicker: 'AKEMIS FIELD PLAYBOOKS · EVERGREEN LIBRARY',
   hubTitle: 'Field Playbooks & Architecture Case Patterns',
@@ -726,6 +728,7 @@ const FR_BUNDLE: PlaybooksBundle = {
   featuredH2: 'Besoin de consulter notre architecture, sécurité, ISO 27001 & MCP ?',
   featuredAllBtn: 'Voir les Dossiers Techniques →',
   readPlaybookLabel: 'Voir le détail →',
+  securityLinkLabel: 'Sécurité & Confidentialité →',
 
   hubKicker: 'PLAYBOOKS TERRAIN AKEMIS · BIBLIOTHÈQUE PERMANENTE',
   hubTitle: 'Playbooks Terrain & Architectures Éprouvées',

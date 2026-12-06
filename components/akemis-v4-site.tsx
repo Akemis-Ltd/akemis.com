@@ -620,17 +620,8 @@ export function AkemisV4Site({
 
           <nav className="nav" aria-label="Primary navigation">
             <a href="#cas-usage">{t.navApps}</a>
-            {lang === 'en' || lang === 'fr' ? (
-              <>
-                <a href="#realisations">{playbooksCopy.navMcp}</a>
-                <a href="#processus">{t.navProcess}</a>
-              </>
-            ) : (
-              <>
-                <a href="#mcp">{playbooksCopy.navMcp}</a>
-                <Link href={`/${lang}/playbooks`}>{playbooksCopy.navPlaybooks}</Link>
-              </>
-            )}
+            <a href="#realisations">{playbooksCopy.navMcp}</a>
+            <a href="#processus">{t.navProcess}</a>
             <a href="#roi">{t.navRoi}</a>
             <a href="#faq">{t.navFaq}</a>
           </nav>
